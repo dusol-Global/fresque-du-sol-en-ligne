@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#4C371D">
-<title>Salle Fresque du Sol · DuSol</title>
+<title>La Fresque du Sol en ligne · DuSol</title>
 <meta name="description" content="Salle virtuelle multijoueur de DuSol pour jouer la Fresque du Sol (version adulte, 50 cartes) à distance : table partagée en direct, micro, discussion, notes vocales, main levée, pilotage par l'animateur.">
 <link rel="icon" type="image/png" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/favicon.png">
@@ -207,20 +207,19 @@ dialog::backdrop{background:rgba(30,15,10,.6)}
  .pill{top:54px}
 }
 </style>
+<script>(function(){var q=location.search;if(/[?&]salle=/.test(q))location.replace("salle.html"+q)})()</script>
 </head>
 <body>
-<!-- ================= ACCUEIL ================= -->
 <section id="lobby">
  <header class="lnav">
-  <img src="img/logo-couleur.png" alt="DuSol">
-  <nav aria-label="Sections de l'accueil"><a href="#decouvrir">Découvrir</a><a href="#pourquoi">Pourquoi</a><a href="#video">Vidéo</a><a href="#comment">Comment ça marche</a><a href="#rejoindre" class="cta">Rejoindre une salle</a></nav>
+  <a href="index.html" class="home" aria-label="Accueil"><img src="img/logo-couleur.png" alt="DuSol"></a>
+  <nav aria-label="Pages du site"><a href="index.html" aria-current="page">Accueil</a><a href="participer.html">Participer</a><a href="animer.html">Animer</a><a href="salle.html" class="cta">Rejoindre une salle</a></nav>
  </header>
-
- <div class="hero">
+<div class="hero">
   <div>
    <h1>La Fresque du Sol,<br><em>ensemble, à distance</em></h1>
    <p class="lead">Un atelier collaboratif pour comprendre en équipe ce qu'est un sol, ce qu'il fait pour nous, ce qui le menace, et trouver comment le préserver. Chacun rejoint la salle depuis son ordinateur ou son téléphone, comme dans une vraie salle de formation.</p>
-   <div class="btns"><a href="#decouvrir" class="b1" data-play="1">▶ Découvrir en 1 minute</a><a href="#rejoindre" class="b2">Rejoindre une salle</a></div>
+   <div class="btns"><a href="#decouvrir" class="b1" data-play="1">▶ Découvrir en 1 minute</a><a href="salle.html" class="b2">Rejoindre une salle</a></div>
    <div class="chips"><span>50 cartes</span><span>8 joueurs + 1 animateur</span><span>Micro, discussion, notes vocales</span><span>Ordinateur et téléphone</span></div>
   </div>
   <div class="fan" aria-hidden="true">
@@ -267,138 +266,19 @@ dialog::backdrop{background:rgba(30,15,10,.6)}
   </div>
  </section>
 
- <div class="band"><section class="lsec" id="comment">
-  <h2>Comment ça marche ?</h2>
-  <p class="sub">Choisissez votre rôle : tout ce qu'il faut savoir avant d'entrer, concrètement.</p>
-  <div class="gtabs" role="tablist"><button type="button" role="tab" data-g="p" aria-selected="true">🙋 Je suis participant</button><button type="button" role="tab" data-g="a" aria-selected="false">🧭 Je suis animateur</button></div>
-  <div id="guideBody"></div>
- </section></div>
-
- <section class="lsec" id="rejoindre">
-  <h2>Rejoindre une salle</h2>
-  <p class="sub">L'animateur choisit un nom de salle et envoie le lien d'invitation. Chacun tape son prénom et le même nom de salle.</p>
-  <div class="lob">
-   <div>
-    <form class="form" id="joinf" autocomplete="on">
-     <p id="invited" hidden></p>
-     <label>Votre prénom<input id="fname" maxlength="24" required autocomplete="given-name" placeholder="Ex. Afi"></label>
-     <label>Nom de la salle<span class="roomrow"><input id="froom" maxlength="40" required autocapitalize="off" spellcheck="false"><button type="button" class="alt" id="newroom" title="Proposer un nouveau nom de salle">Nouveau</button></span></label>
-     <div class="roles" role="radiogroup" aria-label="Votre rôle">
-      <label><input type="radio" name="role" value="p" checked><span>Participant·e<small>Je reçois des cartes et je joue</small></span></label>
-      <label><input type="radio" name="role" value="a"><span>Animateur·rice<small>Je pilote la session</small></span></label>
-     </div>
-     <p class="rolehint" id="rolehint"></p>
-     <button type="submit">Entrer dans la salle</button>
-     <p class="small" style="margin:0">Une salle accueille un animateur et jusqu'à 8 participants. Pour un grand groupe, ouvrez plusieurs salles. Des écouteurs évitent l'écho quand on parle au micro.</p>
-    </form>
-   </div>
-   <div>
-    <ol class="steps"><li><b>1</b><span>L'animateur choisit un nom de salle et envoie le lien d'invitation.</span></li><li><b>2</b><span>Chacun tape son prénom et entre comme participant.</span></li><li><b>3</b><span>L'animateur lance les étapes, distribue les cartes et donne la parole.</span></li></ol>
-   </div>
+ <section class="lsec" id="commencer">
+  <h2>Par où commencer ?</h2>
+  <p class="sub">Trois pages, selon ce que vous venez faire.</p>
+  <div class="startgrid">
+   <a href="participer.html" class="start"><em>🙋</em><b>Je participe</b><span>Comment ça marche, ce qu'on attend de moi, quiz « Prêt à jouer ? »</span><i>Lire le guide →</i></a>
+   <a href="animer.html" class="start"><em>🧭</em><b>J'anime</b><span>Préparation, les 14 étapes, quoi dire, mes commandes, documents officiels</span><i>Lire le guide →</i></a>
+   <a href="salle.html" class="start go"><em>🚪</em><b>J'entre dans la salle</b><span>Mon prénom, le nom de la salle, et c'est parti</span><i>Rejoindre →</i></a>
   </div>
  </section>
 
+ <div id="resume"></div>
  <p class="lfoot">Cartes, textes et déroulé : La Fresque du Sol, © ADEME, conçue avec l'AFES, licence CC BY-NC-ND 3.0 FR, reproduits sans modification pour un usage gratuit. Site officiel : fresquedusol.com. Salle en ligne proposée par DuSol Togo · « Gardiens des Terres, Bâtisseurs d'Avenir ».</p>
 </section>
-
-<!-- ================= SALLE ================= -->
-<section id="app" hidden>
- <header class="bar">
-  <img src="img/logo-blanc.png" alt="DuSol" class="logo">
-  <div class="ttl"><b id="roomname">Salle</b><span id="phname">Accueil</span></div>
-  <span class="clock" id="clock" aria-label="Minuteur">05:00</span>
-  <span class="net ko" id="net" role="status">Connexion…</span>
-  <span id="speaking" hidden></span>
-  <div class="acts">
-   <button class="hb" id="bPeople" title="Participants">👥 <b id="nPeople">1</b></button>
-   <button class="hb" id="bMic" aria-pressed="false" title="Ouvrir ou couper mon micro">🎙️ <span>Micro</span></button>
-   <button class="hb" id="bHand" aria-pressed="false" title="Lever ou baisser la main">✋ <span>Main</span></button>
-   <button class="hb" id="bReact" title="Réagir">😀</button>
-   <div id="reactMenu" hidden></div>
-   <button class="hb" id="bChat" title="Discussion">💬 <span>Discussion</span><i class="badge" id="badge" hidden></i></button>
-   <button class="hb warn" id="sound" hidden>🔊 <span>Activer le son</span></button>
-   <button class="hb" id="bMenu" title="Menu" aria-label="Menu">☰</button>
-   <div class="menu" id="menu" hidden>
-    <button data-m="react">😀 Réagir (applaudir, question…)</button>
-    <button data-m="invite">🔗 Inviter des participants</button>
-    <button data-m="png">🖼️ Télécharger l'image de la fresque</button>
-    <button data-m="bilan">📝 Bilan de la session</button>
-    <button data-m="help">❔ Aide</button>
-    <button data-m="guide">📘 Guide : comment jouer et animer</button>
-    <hr>
-    <button data-m="reset" class="anim-only">↺ Recommencer la partie</button>
-    <button data-m="close" class="anim-only danger">⏹ Clôturer la session</button>
-    <button data-m="quit">🚪 Quitter la salle</button>
-   </div>
-  </div>
- </header>
- <div class="main">
-  <div id="vp" aria-label="Table de la fresque">
-   <div class="tools" role="toolbar" aria-label="Outils">
-    <button data-tool="move" class="on">✋ Déplacer</button>
-    <button data-tool="link">↗ Relier</button>
-    <button data-tool="note">📝 Post-it</button>
-    <button id="zout" aria-label="Dézoomer">−</button>
-    <button id="zin" aria-label="Zoomer">+</button>
-    <button id="zfit">Tout voir</button>
-   </div>
-   <button id="sidetog" title="Masquer le panneau">⟩</button>
-   <div id="world">
-    <div id="titleban" class="empty">Titre de la fresque : à trouver à la fin</div>
-    <div class="zone" style="left:30px;top:150px;width:2240px;height:1820px"><h4>Notre fresque</h4></div>
-    <div class="zone" style="left:2330px;top:150px;width:840px;height:1000px"><h4>Actions : efficacité / complexité</h4></div>
-    <div class="axis" style="left:2350px;top:190px">Très efficace</div>
-    <div class="axis" style="left:2350px;top:1100px">Peu efficace</div>
-    <div class="axis" style="left:2960px;top:1100px">Difficile</div>
-    <div class="axis" style="left:2560px;top:1100px">Facile</div>
-    <div style="position:absolute;left:2750px;top:220px;width:3px;height:860px;background:#e8dbcf"></div>
-    <div style="position:absolute;left:2360px;top:650px;width:790px;height:3px;background:#e8dbcf"></div>
-    <div class="zone" style="left:2330px;top:1200px;width:840px;height:770px"><h4>Nos prochains petits pas</h4></div>
-    <svg id="links" viewBox="0 0 3200 2000" aria-hidden="true">
-     <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#4C371D"/></marker>
-     <marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#DFA851"/></marker></defs>
-     <g id="refg"></g><g id="linkg"></g>
-    </svg>
-    <div id="items"></div>
-    <div id="cursors"></div>
-   </div>
-   <div class="pill" id="followPill" hidden></div>
-   <div class="hint" id="hint" hidden></div>
-  </div>
-  <aside class="side" aria-label="Panneau">
-   <div class="tabs" role="tablist">
-    <button role="tab" data-tab="anim" aria-selected="true" id="tabAnim">Animation</button>
-    <button role="tab" data-tab="chat" aria-selected="false" id="tabChat">Discussion<i class="badge" hidden></i></button>
-    <button role="tab" data-tab="people" aria-selected="false" id="tabPeople">Participants<i class="badge" hidden></i></button>
-   </div>
-   <div class="pane" id="paneAnim" role="tabpanel"></div>
-   <div class="pane" id="paneChat" role="tabpanel" hidden>
-    <div id="clog" aria-live="polite"></div>
-    <form id="cform"><button type="button" id="crec" title="Enregistrer une note vocale" aria-label="Note vocale">🎤</button><input id="cin" maxlength="600" autocomplete="off" placeholder="Écrire un message…" aria-label="Message"><button type="submit">Envoyer</button><div id="recbar" hidden></div></form>
-   </div>
-   <div class="pane" id="panePeople" role="tabpanel" hidden></div>
-  </aside>
- </div>
- <footer class="hand"><h3 id="handtitle">Ma main</h3><div id="hand"></div></footer>
- <nav id="mnav" aria-label="Navigation">
-  <button data-nav="table" class="on"><i>🗺️</i>Table</button>
-  <button data-nav="anim"><i>🎯</i>Étapes</button>
-  <button data-nav="chat"><i>💬</i>Discussion<em class="badge" hidden></em></button>
-  <button data-nav="people"><i>👥</i><span>Participants</span></button>
- </nav>
-</section>
-
-<div id="toasts" aria-live="polite"></div>
-<div id="banners"></div>
-<div id="reactLayer" aria-hidden="true"></div>
-<div id="endScreen" hidden></div>
-<dialog id="dlg"><div id="dlgb"></div><div class="foot" id="dlgf"></div></dialog>
-
-<script src="data.js"></script>
-<script src="mqtt.min.js"></script>
-<script src="net.js"></script>
-<script src="voice.js"></script>
-<script src="app.js"></script>
 <script src="accueil.js"></script>
 </body>
 </html>

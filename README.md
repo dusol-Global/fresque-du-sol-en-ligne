@@ -4,9 +4,16 @@ Salle virtuelle multijoueur pour jouer la Fresque du Sol (version adulte, 50 car
 
 **Lien :** https://dusol-global.github.io/fresque-du-sol-en-ligne/
 
+## Pages du site
+
+- `index.html` : accueil (animation de découverte, chiffres clés, vidéo, par où commencer) ;
+- `participer.html` : guide du participant ;
+- `animer.html` : guide de l'animateur ;
+- `salle.html` : rejoindre une salle et jouer. Les anciens liens d'invitation (`?salle=…`) sont redirigés ici.
+
 ## Accueil
 
-La page d'accueil présente la Fresque du Sol avant d'entrer : une animation d'une minute (avec voix off), les chiffres clés, une vidéo, puis deux guides concrets :
+Le site présente la Fresque du Sol avant d'entrer : une animation d'une minute (avec voix off), les chiffres clés, une vidéo, puis deux guides concrets :
 
 - **Participant** : ce qu'on attend de vous, les 4 familles de cartes, le déroulé en 5 temps, les gestes dans la salle (démonstrations animées) et un quiz de 4 questions ;
 - **Animateur** : votre rôle, une liste de préparation, les 14 étapes avec consignes et texte à dire, vos commandes, des conseils et les documents officiels de l'ADEME (dossier `docs/`).

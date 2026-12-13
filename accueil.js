@@ -113,7 +113,7 @@ function guideP(){return `<div class="guide">
 </div>
 <h3>Prêt à jouer ? 4 questions</h3>
 <div class="quiz" data-quiz>${QZ.map((q,i)=>`<div class="qz" data-q="${i}"><p>${i+1}. ${esc(q.q)}</p><div class="opts">${q.o.map((o,k)=>`<button type="button" data-k="${k}">${esc(o)}</button>`).join('')}</div><p class="fb" hidden></p></div>`).join('')}<p class="qres" hidden></p></div>
-<div class="gend"><a href="#rejoindre" data-go="rejoindre" data-role="p">Je rejoins une salle comme participant →</a></div>
+<div class="gend"><a href="salle.html?role=p" data-go="rejoindre" data-role="p">Je rejoins une salle comme participant →</a></div>
 </div>`}
 
 /* ================= GUIDE ANIMATEUR ================= */
@@ -157,16 +157,16 @@ ${p.say?`<h4>À dire</h4><p class="say">« ${esc(p.say)} »</p>`:''}</div></deta
 <h3>Documents officiels</h3>
 <div class="docs"><a href="docs/guide-animation.pdf" target="_blank" rel="noopener">📘 Guide d'animation (ADEME)</a><a href="docs/check-list-animateur.pdf" target="_blank" rel="noopener">✅ Check-list de l'animateur</a><a href="docs/annexes.pdf" target="_blank" rel="noopener">📎 Annexes (bienveillance, émotions…)</a><a class="alt" href="https://fresquedusol.com/" target="_blank" rel="noopener">fresquedusol.com ↗</a></div>
 <p class="small" style="margin:8px 0 0">Documents © ADEME, licence CC BY-NC-ND 3.0 FR, reproduits sans modification.</p>
-<div class="gend"><a href="#rejoindre" data-go="rejoindre" data-role="a">J'ouvre une salle comme animateur →</a></div>
+<div class="gend"><a href="salle.html?role=a" data-go="rejoindre" data-role="a">J'ouvre une salle comme animateur →</a></div>
 </div>`}
 
 function wire(root){
  root.querySelectorAll('[data-quiz]').forEach(qz=>{let score={};qz.querySelectorAll('.qz').forEach(box=>{const q=QZ[+box.dataset.q];box.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{const k=+b.dataset.k,ok=k===q.a;box.querySelectorAll('.opts button').forEach(x=>x.classList.remove('ok','ko'));b.classList.add(ok?'ok':'ko');if(!ok)box.querySelector(`[data-k="${q.a}"]`).classList.add('ok');const fb=box.querySelector('.fb');fb.hidden=false;fb.textContent=ok?'✔ '+q.ok:'✘ '+q.ko;fb.style.color=ok?'var(--green)':'#a5321f';if(!(box.dataset.q in score))score[box.dataset.q]=ok;
   const n=Object.keys(score).length;if(n===QZ.length){const g=Object.values(score).filter(Boolean).length;const r=qz.querySelector('.qres');r.hidden=false;r.textContent=g===QZ.length?`🌱 ${g}/${QZ.length} : vous êtes prêt·e, à vous de jouer !`:`${g}/${QZ.length} bonnes réponses du premier coup. Relisez les réponses en vert, et c'est parti !`;LS.set('fds-ready',1)}})})});
  root.querySelectorAll('[data-ck]').forEach(c=>c.onchange=()=>{const d=LS.get('fds-check')||{};d[c.dataset.ck]=c.checked;LS.set('fds-check',d)});
- root.querySelectorAll('[data-go]').forEach(a=>a.onclick=e=>{e.preventDefault();const ov=$('#guideOv');if(ov){ov.remove();return}if(a.dataset.role){const r=document.querySelector(`input[name=role][value=${a.dataset.role}]`);if(r){r.checked=true;r.dispatchEvent(new Event('change',{bubbles:true}))}}const t=document.getElementById(a.dataset.go);if(t)t.scrollIntoView({behavior:'smooth'});setTimeout(()=>{const f=$('#fname');if(f&&!f.value)f.focus({preventScroll:true})},600)});
+ root.querySelectorAll('[data-go]').forEach(a=>a.onclick=e=>{const ov=$('#guideOv');if(ov){e.preventDefault();ov.remove();return}if(!document.getElementById(a.dataset.go))return;e.preventDefault();if(a.dataset.role){const r=document.querySelector(`input[name=role][value=${a.dataset.role}]`);if(r){r.checked=true;r.dispatchEvent(new Event('change',{bubbles:true}))}}const t=document.getElementById(a.dataset.go);if(t)t.scrollIntoView({behavior:'smooth'});setTimeout(()=>{const f=$('#fname');if(f&&!f.value)f.focus({preventScroll:true})},600)});
 }
-function guides(){const body=$('#guideBody');if(!body)return;const tabs=[...document.querySelectorAll('.gtabs button')];
+function guides(){const body=$('#guideBody');if(!body)return;if(body.dataset.role){body.innerHTML=body.dataset.role==='a'?guideA():guideP();wire(body);return}const tabs=[...document.querySelectorAll('.gtabs button')];
  const set=r=>{tabs.forEach(t=>t.setAttribute('aria-selected',t.dataset.g===r));body.innerHTML=r==='a'?guideA():guideP();wire(body)};
  tabs.forEach(t=>t.onclick=()=>set(t.dataset.g));
  document.querySelectorAll('[data-guide]').forEach(a=>a.addEventListener('click',()=>set(a.dataset.guide)));
@@ -182,11 +182,12 @@ window.FDSGuide={open(role){let ov=$('#guideOv');if(ov)ov.remove();ov=document.c
 function nav(){document.querySelectorAll('#lobby a[href^="#"]').forEach(a=>{if(a.dataset.go)return;a.addEventListener('click',e=>{const id=a.getAttribute('href').slice(1);const t=document.getElementById(id);if(!t)return;e.preventDefault();t.scrollIntoView({behavior:'smooth'});if(a.dataset.play&&window.FDS_story)setTimeout(()=>window.FDS_story.play(),500)})});
  // conseil selon le rôle choisi
  const hint=$('#rolehint');const upd=()=>{const r=(document.querySelector('input[name=role]:checked')||{}).value;if(!hint)return;
-  hint.innerHTML=r==='a'?`Première fois comme animateur ? <a href="#comment" data-guide="a">Lisez le guide de l'animateur</a> (déroulé, quoi dire, commandes).`:(LS.get('fds-ready')?'Vous avez fait le quiz : vous êtes prêt·e. Bonne fresque !':`Première fois ? <a href="#comment" data-guide="p">Voyez comment ça marche</a> en 3 minutes.`);
-  hint.querySelectorAll('a').forEach(a=>a.onclick=e=>{e.preventDefault();const tb=document.querySelector(`.gtabs [data-g="${a.dataset.guide}"]`);if(tb)tb.click();$('#comment').scrollIntoView({behavior:'smooth'})})};
+  hint.innerHTML=r==='a'?`Première fois comme animateur ? <a href="animer.html">Lisez le guide de l'animateur</a> (déroulé, quoi dire, commandes).`:(LS.get('fds-ready')?'Vous avez fait le quiz : vous êtes prêt·e. Bonne fresque !':`Première fois ? <a href="participer.html">Voyez comment ça marche</a> en 3 minutes.`)};
  document.querySelectorAll('input[name=role]').forEach(r=>r.addEventListener('change',upd));upd()}
 
-function init(){const qs=new URLSearchParams(location.search).get('salle');if(qs){const b2=document.querySelector('.hero .b2');if(b2)b2.textContent='Rejoindre la salle « '+qs.slice(0,40)+' »'}
+function init(){const pr=new URLSearchParams(location.search).get('role');if(pr==='a'||pr==='p'){const r=document.querySelector(`input[name=role][value=${pr}]`);if(r)r.checked=true}
+ const rs=$('#resume'),me=LS.get('fds-me');if(rs&&me&&me.in&&me.room){rs.innerHTML=`<div class="resume"><span>Vous étiez dans la salle <b>${esc(me.room)}</b> en tant que ${me.r==='a'?'animateur':'participant'}.</span><a href="salle.html">Reprendre ma session →</a></div>`;const lnav=document.querySelector('.lnav');if(lnav)lnav.after(rs)}
+const qs=new URLSearchParams(location.search).get('salle');if(qs){const b2=document.querySelector('.hero .b2');if(b2)b2.textContent='Rejoindre la salle « '+qs.slice(0,40)+' »'}
 story($('#story'));video($('#yt'));guides();nav()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();

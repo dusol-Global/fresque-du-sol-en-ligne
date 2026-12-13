@@ -284,3 +284,22 @@
 #guideOv .gh b{flex:1}
 #guideOv .gh button{background:#fff;color:var(--green);font-weight:800}
 #guideOv .lsec{padding-top:20px}
+
+/* site en plusieurs pages */
+.lnav .home{display:flex}
+.lnav nav a[aria-current=page]:not(.cta){background:#e7dfcc;color:var(--green)}
+.startgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:860px){.startgrid{grid-template-columns:1fr}}
+.start{display:flex;flex-direction:column;gap:6px;background:#fff;border:2px solid #e6dfcf;border-radius:18px;padding:20px;text-decoration:none;color:var(--ink);transition:transform .15s,border-color .15s}
+.start:hover{transform:translateY(-3px);border-color:var(--green)}
+.start em{font-style:normal;font-size:34px}
+.start b{font-size:20px;color:var(--brown)}
+.start span{font-size:14px;color:#5a4e3e;flex:1}
+.start i{font-style:normal;font-weight:800;color:var(--green)}
+.start.go{background:var(--green);border-color:var(--green);color:#fff}
+.start.go b,.start.go span,.start.go i{color:#fff}
+.resume{max-width:1120px;margin:12px auto 0;padding:12px 18px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#fbf3e2;border:1px solid var(--gold);border-radius:12px}
+.resume a{background:var(--green);color:#fff;text-decoration:none;font-weight:800;border-radius:10px;padding:8px 14px}
+#resume:empty{display:none}
+@media(max-width:760px){.lnav nav a[aria-current=page]:not(.cta){display:inline-block}}
+.lsec .sub a{color:var(--green);font-weight:700}
