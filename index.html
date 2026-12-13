@@ -8,6 +8,7 @@
 <meta name="description" content="Salle virtuelle multijoueur de DuSol pour jouer la Fresque du Sol (version adulte, 50 cartes) à distance : table partagée en direct, micro, discussion, notes vocales, main levée, pilotage par l'animateur.">
 <link rel="icon" type="image/png" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/favicon.png">
+<link rel="stylesheet" href="accueil.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -210,34 +211,94 @@ dialog::backdrop{background:rgba(30,15,10,.6)}
 <body>
 <!-- ================= ACCUEIL ================= -->
 <section id="lobby">
- <div class="lob">
+ <header class="lnav">
+  <img src="img/logo-couleur.png" alt="DuSol">
+  <nav aria-label="Sections de l'accueil"><a href="#decouvrir">Découvrir</a><a href="#pourquoi">Pourquoi</a><a href="#video">Vidéo</a><a href="#comment">Comment ça marche</a><a href="#rejoindre" class="cta">Rejoindre une salle</a></nav>
+ </header>
+
+ <div class="hero">
   <div>
-   <img src="img/logo-couleur.png" alt="DuSol" class="logo">
-   <h1>Salle Fresque du Sol</h1>
-   <p>Une vraie session de la Fresque du Sol (version adulte, 50 cartes), à distance. Chacun rejoint la salle depuis son ordinateur ou son téléphone, reçoit ses cartes, les explique aux autres de vive voix ou par écrit, et construit la fresque sur une table commune en direct.</p>
-   <ol class="steps"><li><b>1</b><span>L'animateur choisit un nom de salle et envoie le lien d'invitation.</span></li><li><b>2</b><span>Chacun tape son prénom et entre comme participant.</span></li><li><b>3</b><span>L'animateur lance les étapes, distribue les cartes et donne la parole.</span></li></ol>
-   <form class="form" id="joinf" autocomplete="on">
-    <p id="invited" hidden></p>
-    <label>Votre prénom<input id="fname" maxlength="24" required autocomplete="given-name" placeholder="Ex. Afi"></label>
-    <label>Nom de la salle<span class="roomrow"><input id="froom" maxlength="40" required autocapitalize="off" spellcheck="false"><button type="button" class="alt" id="newroom" title="Proposer un nouveau nom de salle">Nouveau</button></span></label>
-    <div class="roles" role="radiogroup" aria-label="Votre rôle">
-     <label><input type="radio" name="role" value="p" checked><span>Participant·e<small>Je reçois des cartes et je joue</small></span></label>
-     <label><input type="radio" name="role" value="a"><span>Animateur·rice<small>Je pilote la session</small></span></label>
-    </div>
-    <button type="submit">Entrer dans la salle</button>
-    <p class="small" style="margin:0">Une salle accueille un animateur et jusqu'à 8 participants. Pour un grand groupe, ouvrez plusieurs salles. Des écouteurs évitent l'écho quand on parle au micro.</p>
-   </form>
+   <h1>La Fresque du Sol,<br><em>ensemble, à distance</em></h1>
+   <p class="lead">Un atelier collaboratif pour comprendre en équipe ce qu'est un sol, ce qu'il fait pour nous, ce qui le menace, et trouver comment le préserver. Chacun rejoint la salle depuis son ordinateur ou son téléphone, comme dans une vraie salle de formation.</p>
+   <div class="btns"><a href="#decouvrir" class="b1" data-play="1">▶ Découvrir en 1 minute</a><a href="#rejoindre" class="b2">Rejoindre une salle</a></div>
+   <div class="chips"><span>50 cartes</span><span>8 joueurs + 1 animateur</span><span>Micro, discussion, notes vocales</span><span>Ordinateur et téléphone</span></div>
   </div>
-  <div>
-   <div class="fan" aria-hidden="true">
-    <img src="c/01.jpg" alt="" style="left:4%;top:50px;transform:rotate(-12deg)">
-    <img src="c/18.jpg" alt="" style="left:25%;top:14px;transform:rotate(-3deg)">
-    <img src="c/26.jpg" alt="" style="left:46%;top:40px;transform:rotate(6deg)">
-    <img src="c/29.jpg" alt="" style="left:62%;top:110px;transform:rotate(14deg)">
-   </div>
-   <p class="lic">Cartes, textes et déroulé : La Fresque du Sol, © ADEME, conçue avec l'AFES, licence CC BY-NC-ND 3.0 FR, reproduits sans modification pour un usage gratuit. Site officiel : fresquedusol.com. Salle en ligne proposée par DuSol Togo · « Gardiens des Terres, Bâtisseurs d'Avenir ».</p>
+  <div class="fan" aria-hidden="true">
+   <img src="c/01.jpg" alt="" style="left:4%;top:50px;transform:rotate(-12deg)">
+   <img src="c/18.jpg" alt="" style="left:25%;top:14px;transform:rotate(-3deg)">
+   <img src="c/26.jpg" alt="" style="left:46%;top:40px;transform:rotate(6deg)">
+   <img src="c/29.jpg" alt="" style="left:62%;top:110px;transform:rotate(14deg)">
   </div>
  </div>
+
+ <section class="lsec" id="decouvrir">
+  <h2>C'est quoi, la Fresque du Sol ?</h2>
+  <p class="sub">Une minute d'animation pour comprendre l'essentiel. Activez « Voix » pour l'écouter.</p>
+  <div id="story"></div>
+ </section>
+
+ <div class="band"><section class="lsec" id="pourquoi">
+  <h2>Pourquoi faire la fresque ?</h2>
+  <p class="sub">Le sol est une ressource vitale, lente à se former et rapide à perdre. On le protège mieux quand on comprend comment il fonctionne.</p>
+  <div class="facts">
+   <div class="fact"><strong>95 %</strong><p>de notre alimentation dépend directement ou indirectement des sols.</p><small>Source : FAO</small></div>
+   <div class="fact"><strong>1 000 ans</strong><p>peuvent être nécessaires pour former 1 cm de sol.</p><small>Source : FAO</small></div>
+   <div class="fact"><strong>1/3</strong><p>des sols du monde sont modérément à fortement dégradés.</p><small>Source : FAO, état des ressources en sols du monde, 2015</small></div>
+   <div class="fact"><strong>59 %</strong><p>des espèces vivantes connues vivraient dans le sol.</p><small>Source : Anthony et al., PNAS, 2023</small></div>
+  </div>
+  <div class="why">
+   <div><b>Comprendre.</b> Voir le sol comme un système vivant, pas comme de la simple « terre ».</div>
+   <div><b>Relier.</b> Découvrir comment nos choix (agriculture, villes, eau) touchent nos sols, et nous en retour.</div>
+   <div><b>Agir.</b> Repartir avec des solutions concrètes, et un premier petit pas personnel.</div>
+  </div>
+ </section></div>
+
+ <section class="lsec" id="video">
+  <h2>En vidéo</h2>
+  <p class="sub">Pour aller plus loin avant la session.</p>
+  <div class="vgrid">
+   <div class="yt" id="yt" data-yt="esMIYoEnkAU"></div>
+   <div class="vside">
+    <h3>À retenir</h3>
+    <ul><li>La fresque se joue en équipe : personne n'a toutes les réponses au départ.</li><li>Les cartes arrivent par lots, de la composition du sol jusqu'aux menaces.</li><li>On termine par les solutions : chacun repart avec une action.</li></ul>
+    <p class="small">La vidéo est hébergée sur YouTube et ne se charge que si vous cliquez dessus.</p>
+    <p><a href="https://fresquedusol.com/" target="_blank" rel="noopener">Site officiel de la Fresque du Sol ↗</a><br><a href="https://agirpourlatransition.ademe.fr/acteurs-education/enseigner/la-fresque-du-sol" target="_blank" rel="noopener">Présentation par l'ADEME ↗</a></p>
+   </div>
+  </div>
+ </section>
+
+ <div class="band"><section class="lsec" id="comment">
+  <h2>Comment ça marche ?</h2>
+  <p class="sub">Choisissez votre rôle : tout ce qu'il faut savoir avant d'entrer, concrètement.</p>
+  <div class="gtabs" role="tablist"><button type="button" role="tab" data-g="p" aria-selected="true">🙋 Je suis participant</button><button type="button" role="tab" data-g="a" aria-selected="false">🧭 Je suis animateur</button></div>
+  <div id="guideBody"></div>
+ </section></div>
+
+ <section class="lsec" id="rejoindre">
+  <h2>Rejoindre une salle</h2>
+  <p class="sub">L'animateur choisit un nom de salle et envoie le lien d'invitation. Chacun tape son prénom et le même nom de salle.</p>
+  <div class="lob">
+   <div>
+    <form class="form" id="joinf" autocomplete="on">
+     <p id="invited" hidden></p>
+     <label>Votre prénom<input id="fname" maxlength="24" required autocomplete="given-name" placeholder="Ex. Afi"></label>
+     <label>Nom de la salle<span class="roomrow"><input id="froom" maxlength="40" required autocapitalize="off" spellcheck="false"><button type="button" class="alt" id="newroom" title="Proposer un nouveau nom de salle">Nouveau</button></span></label>
+     <div class="roles" role="radiogroup" aria-label="Votre rôle">
+      <label><input type="radio" name="role" value="p" checked><span>Participant·e<small>Je reçois des cartes et je joue</small></span></label>
+      <label><input type="radio" name="role" value="a"><span>Animateur·rice<small>Je pilote la session</small></span></label>
+     </div>
+     <p class="rolehint" id="rolehint"></p>
+     <button type="submit">Entrer dans la salle</button>
+     <p class="small" style="margin:0">Une salle accueille un animateur et jusqu'à 8 participants. Pour un grand groupe, ouvrez plusieurs salles. Des écouteurs évitent l'écho quand on parle au micro.</p>
+    </form>
+   </div>
+   <div>
+    <ol class="steps"><li><b>1</b><span>L'animateur choisit un nom de salle et envoie le lien d'invitation.</span></li><li><b>2</b><span>Chacun tape son prénom et entre comme participant.</span></li><li><b>3</b><span>L'animateur lance les étapes, distribue les cartes et donne la parole.</span></li></ol>
+   </div>
+  </div>
+ </section>
+
+ <p class="lfoot">Cartes, textes et déroulé : La Fresque du Sol, © ADEME, conçue avec l'AFES, licence CC BY-NC-ND 3.0 FR, reproduits sans modification pour un usage gratuit. Site officiel : fresquedusol.com. Salle en ligne proposée par DuSol Togo · « Gardiens des Terres, Bâtisseurs d'Avenir ».</p>
 </section>
 
 <!-- ================= SALLE ================= -->
@@ -263,6 +324,7 @@ dialog::backdrop{background:rgba(30,15,10,.6)}
     <button data-m="png">🖼️ Télécharger l'image de la fresque</button>
     <button data-m="bilan">📝 Bilan de la session</button>
     <button data-m="help">❔ Aide</button>
+    <button data-m="guide">📘 Guide : comment jouer et animer</button>
     <hr>
     <button data-m="reset" class="anim-only">↺ Recommencer la partie</button>
     <button data-m="close" class="anim-only danger">⏹ Clôturer la session</button>
@@ -337,5 +399,6 @@ dialog::backdrop{background:rgba(30,15,10,.6)}
 <script src="net.js"></script>
 <script src="voice.js"></script>
 <script src="app.js"></script>
+<script src="accueil.js"></script>
 </body>
 </html>

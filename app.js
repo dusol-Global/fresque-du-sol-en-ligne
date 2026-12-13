@@ -31,6 +31,7 @@ const PH=[
 {n:'Le final : donnez un titre',m:10,m1:2,title:true,p:"Trouvez ensemble un titre pour votre fresque et écrivez-le dans le panneau.",a:["Ne pas intervenir : encourager l'imagination, la poésie."],say:"Quel titre résume ce que vous retenez ?"},
 {n:'Avant de se dire au revoir',m:5,m1:1,p:"Merci ! Une capture de la fresque sera partagée.",a:["Télécharger l'image de la fresque et le bilan (menu ☰).","Clôturer la session (menu ☰) : tout le monde voit l'écran de fin.","Inviter à partager l'expérience autour de soi."],say:"Merci à toutes et à tous !"}
 ];
+window.FDS_PH=PH;
 
 // ================= utilitaires =================
 const $=s=>document.querySelector(s);
@@ -188,7 +189,7 @@ const REACTS=['👍','👏','❤️','😮','❓','💡','😂','🙏'];
  if(!$('#froom').value)$('#froom').value='fresque-'+Math.floor(1000+Math.random()*9000);
  $('#newroom').onclick=()=>{$('#froom').value='fresque-'+Math.floor(1000+Math.random()*9000)};
  $('#joinf').addEventListener('submit',e=>{e.preventDefault();enter()});
- if(o&&o.in&&o.n&&(!qsRoom||qsRoom===o.room))setTimeout(enter,0);else setTimeout(()=>$('#fname').focus(),50);
+ if(o&&o.in&&o.n&&(!qsRoom||qsRoom===o.room))setTimeout(enter,0);else setTimeout(()=>$('#fname').focus({preventScroll:true}),50);
 })();
 function enter(){
  me.name=$('#fname').value.trim().replace(/\s+/g,' ').slice(0,24);if(!me.name){$('#fname').focus();return}
@@ -296,7 +297,7 @@ $('#reactMenu').innerHTML=REACTS.map(r=>`<button data-r="${r}" aria-label="Réag
 $('#reactMenu').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;floatReact(b.dataset.r,'vous');if(net)sReact({e:b.dataset.r});$('#reactMenu').hidden=true};
 $('#bMenu').onclick=e=>{e.stopPropagation();const m=$('#menu');m.hidden=!m.hidden;$('#reactMenu').hidden=true};
 document.addEventListener('click',e=>{if(!e.target.closest('#menu,#bMenu'))$('#menu').hidden=true;if(!e.target.closest('#reactMenu,#bReact'))$('#reactMenu').hidden=true});
-$('#menu').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;$('#menu').hidden=true;({react:()=>{setTimeout(()=>{$('#reactMenu').hidden=false},0)},invite,png:()=>exportPNG(),bilan:downloadBilan,help:tutorial,quit:quitRoom,close:closeSession,reset:resetBoard})[b.dataset.m]()};
+$('#menu').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;$('#menu').hidden=true;({react:()=>{setTimeout(()=>{$('#reactMenu').hidden=false},0)},invite,png:()=>exportPNG(),bilan:downloadBilan,help:tutorial,guide:()=>window.FDSGuide&&window.FDSGuide.open(me.role),quit:quitRoom,close:closeSession,reset:resetBoard})[b.dataset.m]()};
 function floatReact(e,by){const d=document.createElement('div');d.className='react';d.style.left=(8+Math.random()*30)+'%';d.innerHTML=`<b>${esc(e)}</b><small>${esc(by)}</small>`;$('#reactLayer').appendChild(d);setTimeout(()=>d.remove(),3200)}
 function invite(){const u=location.origin+location.pathname+'?salle='+encodeURIComponent(roomName);
  const done=()=>toast('Lien d\'invitation copié : collez-le dans WhatsApp, un mail ou Meet.',5000);
@@ -431,7 +432,7 @@ function tutorial(){openDlg(`<div class="pad tut"><h2>Bienvenue dans la salle, $
 <li><b>Votre main</b> (en bas). L'animateur distribue les cartes lot par lot. Touchez une carte pour la lire, puis expliquez-la aux autres.</li>
 <li><b>La table</b> (au centre). Glissez la carte vers la table. Tout le monde la voit bouger en direct. « Relier » trace une flèche, « Post-it » ajoute une idée.</li>
 <li><b>Parler.</b> 🎙️ Micro pour parler en direct (des écouteurs évitent l'écho), ✋ pour demander la parole, 💬 pour écrire ou laisser une note vocale, 😀 pour réagir.</li>
-<li><b>L'animateur</b> pilote les étapes et le minuteur. L'onglet « Animation » dit toujours ce qu'on fait maintenant.</li></ol></div>`,'<button data-close>C\'est parti</button>');store.set('fds-tut',1)}
+<li><b>L'animateur</b> pilote les étapes et le minuteur. L'onglet « Animation » dit toujours ce qu'on fait maintenant.</li></ol></div>`,'<button class="alt" data-guidefull>📘 Guide complet</button><button data-close>C\'est parti</button>');const gb=document.querySelector('#dlgf [data-guidefull]');if(gb)gb.onclick=()=>{dlg.close();window.FDSGuide&&window.FDSGuide.open(me.role)};store.set('fds-tut',1)}
 
 // ================= glisser =================
 let drag=null,pan=null,pinch=null;const touches=new Map();
