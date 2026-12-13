@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Salle Fresque du Sol</title>
+<meta name="description" content="Salle virtuelle multijoueur pour jouer la Fresque du Sol version adulte (50 cartes) à distance, comme en salle de formation. Chacun se connecte avec son prénom, reçoit ses cartes en main, les pose sur une grande table partagée, trace des liens et colle des post-its, pendant que l'animateur pilote les phases et le minuteur. Jeu collaboratif en ligne, atelier, fresque, plateau partagé.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4ece4,#1a1310);--ink:light-dark(#2b1c14,#f5ebe3);--mute:light-dark(#6f5b50,#c4b0a4);
+--chrome:#3a2418;--chrome2:#4f3122;--accent:#f39200;--leaf:#5cb85c;--paper:light-dark(#ffffff,#fbf7f2);
+--panel:light-dark(#fffaf5,#261b16);--line:light-dark(#e6d6c9,#463229);
+--kc:#6cc04a;--kf:#a88b5e;--ks:#f39200;--km:#4b2a6b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.1;margin:0 0 .4em}
+button,input,select,textarea{font:inherit;font-size:16px}
+button{cursor:pointer;border:0;border-radius:10px;padding:9px 14px;min-height:44px;background:var(--accent);color:#2b1300;font-weight:800}
+button.alt{background:transparent;color:inherit;border:2px solid currentColor;opacity:.9}
+button.dark{background:var(--chrome2);color:#fff}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+input,select,textarea{padding:10px;border-radius:10px;border:2px solid var(--line);background:var(--paper);color:#2b1c14;min-height:44px;width:100%}
+.hide{display:none!important}
+/* ---------- lobby ---------- */
+#lobby{height:100%;overflow:auto;background:var(--chrome);color:#fff}
+.lob{max-width:1180px;margin:auto;padding:28px 18px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center;min-height:100%}
+@media(max-width:860px){.lob{grid-template-columns:minmax(0,1fr)}}
+.lob h1{font-size:clamp(32px,4.6vw,52px)}
+.lob p{max-width:60ch;color:#f1dfd2}
+.fan{position:relative;height:340px}
+.fan img{position:absolute;width:190px;border-radius:14px;box-shadow:0 14px 30px rgba(0,0,0,.45);border:4px solid #fff}
+.form{background:#fff;color:#2b1c14;border-radius:18px;padding:20px;display:grid;gap:12px;margin-top:18px;max-width:520px}
+.form label{font-weight:800;font-size:14px;display:grid;gap:4px}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.roles label{border:2px solid var(--line);border-radius:12px;padding:10px;cursor:pointer;font-weight:700;display:flex;gap:8px;align-items:flex-start}
+.roles input{width:auto;min-height:0;margin-top:4px}
+.roles label:has(input:checked){border-color:var(--accent);background:#fff3e0}
+.roles small{display:block;font-weight:400;color:#6f5b50}
+.lic{font-size:13px;color:#d9c3b5}
+/* ---------- salle ---------- */
+#app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+header.bar{background:var(--chrome);color:#fff;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:8px 12px}
+.bar h1{font-size:20px;margin:0}
+.bar .ph{font-weight:800;color:#ffd08a}
+.clock{font:600 26px Fredoka;min-width:4.2ch;text-align:center}
+.clock.late{color:#ff8a80}
+.peers{display:flex;gap:6px;flex-wrap:wrap;margin-inline-start:auto}
+.peer{display:flex;align-items:center;gap:6px;background:var(--chrome2);border-radius:999px;padding:3px 10px 3px 4px;font-size:14px}
+.peer i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;color:#fff;font-size:12px}
+.peer b{font-weight:800}.peer small{opacity:.8}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 340px;min-height:0}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,36vh)}aside.side{border-inline-start:0;border-top:2px solid var(--line)}footer.hand{min-height:96px}#hand .hc{width:76px;height:76px}}
+#vp{position:relative;overflow:hidden;background:#d8c3ae;touch-action:none;cursor:grab}
+#vp.linking,#vp.noting{cursor:crosshair}
+#world{position:absolute;left:0;top:0;width:3200px;height:2000px;transform-origin:0 0;background:#fff;box-shadow:0 0 0 6px #b99b80,0 10px 40px rgba(0,0,0,.3);
+ background-image:linear-gradient(#f1e9e1 1px,transparent 1px),linear-gradient(90deg,#f1e9e1 1px,transparent 1px);background-size:80px 80px}
+.zone{position:absolute;border:3px dashed #d9c6b5;border-radius:18px;pointer-events:none}
+.zone h4{position:absolute;left:16px;top:-24px;margin:0;background:#fff;padding:0 10px;font:600 30px Fredoka;color:#8a6a55}
+.axis{position:absolute;font:700 22px Nunito;color:#8a6a55;pointer-events:none}
+#titleban{position:absolute;left:40px;top:24px;width:2220px;height:90px;border-radius:16px;background:#3a2418;color:#fff;display:flex;align-items:center;justify-content:center;font:600 46px Fredoka;pointer-events:none;padding:0 30px;text-align:center}
+#titleban.empty{background:#efe4da;color:#9b8170;font-size:32px}
+svg#links{position:absolute;left:0;top:0;width:3200px;height:2000px;overflow:visible}
+svg#links line.hit{stroke:transparent;stroke-width:26;cursor:pointer}
+.card{position:absolute;width:150px;height:150px;border-radius:12px;background:#fff;box-shadow:0 3px 10px rgba(0,0,0,.28);cursor:grab;touch-action:none;user-select:none}
+.card img{width:100%;height:100%;border-radius:12px;display:block;pointer-events:none}
+.card.txt{padding:10px;overflow:hidden;font-size:11px;line-height:1.3;border:5px solid var(--kc);display:flex;flex-direction:column;gap:4px}
+.card.txt b{font:600 13px Fredoka;color:#3a7d1d}
+.card.txt span{display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden;color:#333}
+.card.sel{outline:6px solid var(--accent);outline-offset:3px}
+.card.ghosted{opacity:.35}
+.card.remote{box-shadow:0 0 0 5px var(--pc,#09f),0 8px 20px rgba(0,0,0,.35)}
+.note{position:absolute;width:170px;min-height:110px;padding:12px;border-radius:4px;box-shadow:0 4px 10px rgba(0,0,0,.25);font:700 17px/1.25 Nunito;color:#2b1c14;cursor:grab;touch-action:none;user-select:none;white-space:pre-wrap;overflow-wrap:anywhere}
+.note small{display:block;font-weight:600;font-size:12px;opacity:.7;margin-top:6px}
+.cursor{position:absolute;pointer-events:none;z-index:50}
+.cursor svg{width:26px;height:26px;display:block}
+.cursor span{display:inline-block;color:#fff;font:800 16px Nunito;padding:2px 8px;border-radius:8px;margin-left:16px;white-space:nowrap}
+.tools{position:absolute;left:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap;z-index:5}
+.tools button{background:#fff;color:#2b1c14;box-shadow:0 2px 6px rgba(0,0,0,.2);min-height:40px;padding:6px 12px}
+.tools button.on{background:var(--chrome);color:#fff}
+.hint{position:absolute;left:50%;transform:translateX(-50%);bottom:10px;background:rgba(43,28,20,.9);color:#fff;padding:8px 14px;border-radius:12px;font-weight:700;z-index:5;max-width:90%;text-align:center}
+aside.side{background:var(--panel);border-inline-start:2px solid var(--line);overflow:auto;padding:14px;display:grid;gap:14px;align-content:start}
+.box{background:var(--paper);color:#2b1c14;border-radius:14px;padding:12px;border:2px solid var(--line)}
+.box h3{font-size:18px}
+.box ul{margin:.3em 0 0;padding-inline-start:1.2em}.box li{margin:.25em 0}
+.say{background:#fff4d6;border-radius:10px;padding:8px 10px;font-style:italic;margin:.5em 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.small{font-size:13px;color:var(--mute)}
+.box .small{color:#6f5b50}
+.emos{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.emos button{background:#f3e8de;color:#2b1c14;font-weight:700;font-size:14px;min-height:40px}
+.emos button.on{background:var(--accent)}
+footer.hand{background:var(--chrome);color:#fff;padding:8px 12px;display:flex;gap:12px;align-items:center;min-height:118px}
+footer.hand h3{font-size:16px;margin:0;writing-mode:horizontal-tb;min-width:90px}
+#hand{display:flex;gap:8px;overflow-x:auto;padding:4px;flex:1}
+#hand .hc{flex:none;width:96px;height:96px;border-radius:10px;overflow:hidden;cursor:grab;touch-action:none;border:3px solid transparent;background:#fff;padding:0;min-height:0}
+#hand .hc img{width:100%;height:100%;pointer-events:none;display:block}
+#hand .empty{color:#e2cfc2;font-size:14px;align-self:center}
+.ghost{position:fixed;width:120px;height:120px;pointer-events:none;z-index:100;transform:translate(-50%,-50%) rotate(-4deg);border-radius:12px;overflow:hidden;box-shadow:0 12px 26px rgba(0,0,0,.45)}
+.ghost img{width:100%;height:100%}
+dialog{border:0;border-radius:18px;padding:0;max-width:min(760px,94vw);width:100%;background:var(--paper);color:#2b1c14;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+dialog::backdrop{background:rgba(30,15,10,.6)}
+.dlg{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:18px;padding:18px}
+@media(max-width:620px){.dlg{grid-template-columns:minmax(0,1fr)}}
+.dlg img{width:100%;border-radius:12px}
+.dlg .q{aspect-ratio:1;border-radius:12px;background:var(--kc);color:#fff;display:grid;place-items:center;font:600 80px Fredoka}
+.dlg p{margin:.4em 0}
+.foot{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;padding:0 18px 18px}
+.tut{padding:22px}
+.tut ol{padding-inline-start:1.3em}.tut li{margin:.45em 0}
+.toast{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:#2b1c14;color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;z-index:200;max-width:90vw}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<!-- ================= SALON ================= -->
+<section id="lobby">
+ <div class="lob">
+  <div>
+   <h1>Salle Fresque du Sol</h1>
+   <p>Une vraie session de la Fresque du Sol, version adulte, mais à distance. Chacun se connecte depuis son ordinateur, reçoit ses cartes en main, les explique aux autres et les pose sur la grande table commune. L'animateur distribue les lots, lance les phases et tient le minuteur. Tout le monde voit les cartes bouger en direct, avec le curseur de chacun.</p>
+   <form class="form" id="joinf">
+    <label>Votre prénom<input id="fname" maxlength="24" required autocomplete="given-name" placeholder="Ex. Afi"></label>
+    <label>Nom de la salle (le même pour toute l'équipe)<input id="froom" maxlength="30" value="dusol-1" required></label>
+    <div class="roles" role="radiogroup" aria-label="Votre rôle">
+     <label><input type="radio" name="role" value="p" checked><span>Participant<small>Je reçois des cartes et je joue</small></span></label>
+     <label><input type="radio" name="role" value="a"><span>Animateur<small>Je pilote les phases, je distribue les cartes</small></span></label>
+    </div>
+    <button type="submit">Entrer dans la salle</button>
+    <p class="small" style="margin:0;color:#6f5b50">Pour jouer à plusieurs, envoyez le lien de ce site à chacun : tout le monde tape le même nom de salle. Une salle accueille un animateur et jusqu'à 8 participants. Seul, la salle fonctionne aussi en mode découverte : vous recevez toutes les cartes.</p>
+   </form>
+  </div>
+  <div>
+   <div class="fan" aria-hidden="true">
+    <img src="c/01.jpg" alt="" style="left:6%;top:40px;transform:rotate(-12deg)">
+    <img src="c/18.jpg" alt="" style="left:26%;top:10px;transform:rotate(-3deg)">
+    <img src="c/26.jpg" alt="" style="left:46%;top:30px;transform:rotate(6deg)">
+    <img src="c/29.jpg" alt="" style="left:62%;top:90px;transform:rotate(14deg)">
+   </div>
+   <p class="lic">Cartes : La Fresque du Sol, © ADEME avec l'AFES, licence CC BY-NC-ND 3.0 FR, reproduites sans modification pour un usage gratuit et interne. Outil de salle virtuelle : DuSol, préparation de la JMS 2026.</p>
+  </div>
+ </div>
+</section>
+
+<!-- ================= SALLE ================= -->
+<section id="app" class="hide">
+ <header class="bar">
+  <h1 id="roomname">Salle</h1>
+  <span class="ph" id="phname">Accueil</span>
+  <span class="clock" id="clock">05:00</span>
+  <div class="peers" id="peers"></div>
+  <button class="dark" id="help" aria-label="Aide">Aide</button>
+ </header>
+ <div class="main">
+  <div id="vp" aria-label="Table de la fresque">
+   <div class="tools" role="toolbar" aria-label="Outils">
+    <button data-tool="move" class="on">Déplacer</button>
+    <button data-tool="link">Relier deux cartes</button>
+    <button data-tool="note">Post-it</button>
+    <button id="zout" aria-label="Dézoomer">−</button>
+    <button id="zin" aria-label="Zoomer">+</button>
+    <button id="zfit">Tout voir</button>
+   </div>
+   <div id="world">
+    <div id="titleban" class="empty">Titre de la fresque : à trouver à la fin</div>
+    <div class="zone" style="left:30px;top:150px;width:2240px;height:1820px"><h4>Notre fresque</h4></div>
+    <div class="zone" style="left:2330px;top:150px;width:840px;height:1000px"><h4>Actions : efficacité / complexité</h4></div>
+    <div class="axis" style="left:2350px;top:190px">Très efficace</div>
+    <div class="axis" style="left:2350px;top:1100px">Peu efficace</div>
+    <div class="axis" style="left:2960px;top:1100px">Difficile</div>
+    <div class="axis" style="left:2560px;top:1100px">Facile</div>
+    <div style="position:absolute;left:2750px;top:220px;width:3px;height:860px;background:#e8dbcf"></div>
+    <div style="position:absolute;left:2360px;top:650px;width:790px;height:3px;background:#e8dbcf"></div>
+    <div class="zone" style="left:2330px;top:1200px;width:840px;height:770px"><h4>Nos prochains petits pas</h4></div>
+    <svg id="links" viewBox="0 0 3200 2000" aria-hidden="true">
+     <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#3a2418"/></marker>
+     <marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#f39200"/></marker></defs>
+     <g id="refg"></g><g id="linkg"></g>
+    </svg>
+    <div id="items"></div>
+    <div id="cursors"></div>
+   </div>
+   <div class="hint hide" id="hint"></div>
+  </div>
+  <aside class="side" id="side"></aside>
+ </div>
+ <footer class="hand">
+  <h3 id="handtitle">Ma main</h3>
+  <div id="hand"></div>
+ </footer>
+</section>
+
+<dialog id="dlg"><div id="dlgb"></div><div class="foot" id="dlgf"></div></dialog>
+
+<script src="data.js"></script>
+<script src="trystero.js"></script>
+<script>
+{
+// ================= données =================
+const KIND={c:'Composante',f:'Fonction écologique',s:'Service écosystémique',m:'Menace'};
+const KCOL={c:'#6cc04a',f:'#a88b5e',s:'#f39200',m:'#4b2a6b'};
+const CARD={};DATA.cards.forEach(c=>CARD[c.id]=c);
+const ACTS=[['a-maison','À la maison'],['a-connaitre','Connaître et faire connaître les sols'],['a-cooperer','Coopérer'],['a-pratiques','Développer des pratiques agricoles et sylvicoles durables'],['a-politiques','Encourager des politiques publiques de préservation des sols'],['a-legiferer','Légiférer'],['a-observer','Observer et apprendre à observer'],['a-artif',"Limiter l'artificialisation des sols"]];
+const ROLES=[['r-chercheur','Enseignant·e chercheur·se'],['r-agriculteur','Agriculteur·rice, sylviculteur·rice'],['r-etudiant','Étudiant·e'],['r-affaires',"Homme ou femme d'affaires"],['r-commercant','Commerçant·e'],['r-journaliste','Journaliste'],['r-citoyen','Citoyen·ne'],['r-elu','Élu·e'],['r-amenageur','Aménageur·se'],['r-artiste','Artiste']];
+ACTS.forEach(([id,t])=>CARD[id]={id,t,l:7,k:'a',b:["Piste d'action à proposer aux joueurs s'ils manquent d'idées."]});
+ROLES.forEach(([id,t])=>CARD[id]={id,t,l:6,k:'r',b:["Votre rôle pour la phase « Comment on répare ? ». En tant que "+t.toLowerCase()+", quelle action pouvez-vous mettre en œuvre pour protéger, restaurer ou gérer durablement les sols ? Écrivez-la sur un post-it."]});
+const IDS=Object.keys(CARD);
+const LOTS={1:[1,15],2:[16,22],3:[23,32],4:[33,41],5:[42,50]};
+const lotIds=l=>DATA.cards.filter(c=>c.l===l).map(c=>c.id);
+const EMOS=['Inquiet·e','En colère','Triste','Impuissant·e','Surpris·e','Curieux·se','Motivé·e',"Plein·e d'espoir"];
+const PCOL=['#e53935','#1e88e5','#43a047','#8e24aa','#f4511e','#00897b','#6d4c41','#d81b60','#3949ab','#7cb342','#fb8c00','#00acc1'];
+const NOTECOL=['#fff176','#ffcc80','#a5d6a7','#90caf9','#f48fb1','#ce93d8'];
+// phases du guide d'animation ADEME (format 3 h) ; m1 = minutage express à faire valider
+const PH=[
+{n:'Accueil',m:5,m1:3,p:"L'animateur présente l'atelier. Écoutez, présentez-vous si on vous le demande.",a:["Durée, objectif : comprendre ensemble ce qu'est un sol, ses fonctions, ses services, les menaces et les solutions.","Défi des joueurs : trouver les actions les plus faciles et efficaces pour préserver les sols.","Règles : écouter avec attention, parler avec intention, bienveillance, confiance, respect du cadre.","Sonder le niveau du groupe."],say:"Vous allez construire votre propre représentation des sols sur cette table grâce à 50 cartes que je vais vous distribuer progressivement. Vous pouvez relier les cartes et écrire sur des post-its."},
+{n:'Brise-glace : les sols au quotidien',m:15,m1:5,p:"Chacun se présente et partage un lien avec le sol dont il a profité depuis ce matin (repas, vêtements, maison…). Vous pouvez l'écrire sur un post-it.",a:["Tour de table : prénom, lieu d'origine, et un lien direct ou indirect avec le sol depuis le réveil.","Donner son propre exemple d'abord pour lancer la dynamique."],say:"Je m'appelle… et mon premier lien avec le sol ce matin, c'est la bouillie de maïs que j'ai mangée : le maïs pousse dans nos sols."},
+{n:"Lot 1 : c'est quoi un sol ?",m:15,m1:8,lot:1,p:"15 cartes sont posées face texte. Ouvrez une carte, lisez la définition à voix haute, débattez ensemble. Quand vous êtes d'accord sur la réponse, retournez la carte. Rangez-les sur la table en gardant de la place : 50 cartes arrivent.",a:["Poser les 15 cartes composantes face texte (bouton ci-dessous).","Une personne lit une définition, le groupe débat, puis retourne la carte.","Insister : la réponse est collective, pas un concours du plus rapide.","Les mots en couleur aident à trouver d'autres cartes et à organiser."],say:"Dans le monde des sols, de tout petits détails ont des conséquences planétaires : ces 15 cartes sont nécessaires pour bien démarrer."},
+{n:'Lot 2 : comment fonctionnent les sols ?',m:15,m1:7,lot:2,p:"Vous recevez une carte fonction. Lisez-la pour vous, puis expliquez-la aux autres avec vos mots et posez-la près des cartes qu'elle concerne. Reliez les cartes entre elles.",a:["Demander d'abord la différence entre fonction écologique (ce que le sol fait) et service écosystémique (ce que nous en retirons).","Distribuer les 7 cartes fonctions, une par personne.","Laisser le temps d'organiser et de faire les premiers liens. Rappeler l'outil « Relier ».","Bilan de 2 min : faire raconter l'histoire construite jusqu'ici."],say:"Une fonction, c'est ce que le sol fait. Un service, c'est ce que nous, humains, en retirons."},
+{n:'Lot 3 : sols agricoles et forestiers',m:15,m1:6,lot:3,p:"Nouvelles cartes services et menaces. Ceux qui ont un service commencent ; ceux qui ont une menace réagissent quand elle touche ce service. Expliquez, posez, reliez.",a:["Distribuer le lot 3 (cartes 23 à 32), 1 à 2 cartes par joueur.","Thème : services prélevés dans les sols agricoles et sylvicoles, menaces liées aux pratiques trop intensives.","Ancrer dans le réel : exemples locaux (voandzou, maïs, igname, bois de chauffe)."],say:"Ce lot parle de ce que nous tirons des champs et des forêts, et de ce qui les abîme."},
+{n:"Lot 4 : l'artificialisation",m:15,m1:6,lot:4,p:"Même principe : services en premier, menaces en réaction. Expliquez, posez, reliez.",a:["Distribuer le lot 4 (cartes 33 à 41).","Thème : services des sols en ville, menaces liées à l'artificialisation."],say:"Ce lot parle des sols sous nos villes, nos routes et nos maisons."},
+{n:"Lot 5 : l'eau et l'air",m:10,m1:5,lot:5,p:"Dernier lot. Expliquez, posez, reliez.",a:["Distribuer le lot 5 (cartes 42 à 50).","Thème : liens entre le fonctionnement des sols et la qualité de l'eau et de l'air."],say:"Dernier lot : l'eau que nous buvons, l'air que nous respirons, le climat."},
+{n:'Réflexion sur les conséquences',m:10,m1:2,p:"Prenez du recul sur la fresque : si une menace s'intensifie, quelles conséquences sur nos modes de vie et nos sociétés ?",a:["Choisir les menaces les plus parlantes pour le public (tassement, érosion, pollution…).","Partager quelques chiffres clés adaptés au territoire."],say:"Si on reprend le tassement, quelles conséquences sur nos récoltes, sur l'eau, sur nos villes ?"},
+{n:'Organisation et connexions',m:10,m1:3,p:"Organisez la fresque : partez d'une menace et reconstruisez les liens de cause à effet, puis une autre. Ajoutez des post-its. À la fin, racontez l'histoire de votre fresque.",a:["Laisser le groupe créatif, ou le guider menace par menace.","Montrer que tout est systémique et que tout ne peut pas être représenté.","Option : afficher les liens suggérés (d'après le dos des cartes) pour comparer.","Faire raconter l'histoire représentée."],say:"Racontez-moi l'histoire que vous avez construite."},
+{n:'Émotions',m:10,m1:3,p:"Comment vous sentez-vous face à ce constat ? Choisissez une émotion dans le panneau, puis dites-la en une phrase.",a:["Chacun choisit une émotion ; accueillir sans débattre.","L'animateur peut donner l'exemple."],say:"Je me sens… parce que…"},
+{n:'Comment on répare, on préserve ?',m:45,m1:8,roles:true,p:"Vous recevez une carte rôle. Dans ce rôle, écrivez une action par post-it, dites sur quelle menace elle agit, puis placez-la dans la zone Actions selon son efficacité et sa difficulté.",a:["Distribuer une carte rôle à chacun.","Chacun écrit 1 action par post-it, puis tour de partage : sur quelle(s) menace(s) agit-elle ?","Placer les post-its sur le graphe efficacité / complexité et en discuter collectivement.","Si le groupe manque d'idées : montrer une carte piste d'action."],say:"En tant qu'élu, citoyen, agriculteur… quelle action pouvez-vous mettre en œuvre pour protéger les sols ?"},
+{n:'À vous d\'agir : prochain petit pas',m:10,m1:2,p:"Sortez du jeu de rôle. Écrivez sur un post-it le petit pas que VOUS ferez en sortant de l'atelier, et posez-le dans la zone « Nos prochains petits pas ».",a:["Faire revenir chacun dans son propre rôle.","Rappeler que ce qui est bon pour les sols l'est aussi pour la biodiversité et le climat."],say:"Quel petit pas concret allez-vous faire dès demain pour les sols ?"},
+{n:'Le final : donnez un titre',m:10,m1:2,title:true,p:"Trouvez ensemble un titre pour votre fresque et écrivez-le dans le panneau.",a:["Ne pas intervenir : encourager l'imagination, la poésie."],say:"Quel titre résume ce que vous retenez ?"},
+{n:'Avant de se dire au revoir',m:5,m1:1,p:"Merci ! Une capture de la fresque sera partagée.",a:["Faire une capture d'écran de la fresque (bouton « Tout voir »).","Copier le bilan des post-its pour le mail de fin.","Inviter à partager l'expérience autour de soi."],say:"Merci à toutes et à tous !"}
+];
+
+// ================= état =================
+let me={name:'',role:'p',color:PCOL[0]}, roomName='', db=null, room=null, nroom=null;
+const fresh=()=>{const cards={};IDS.forEach(id=>cards[id]={x:0,y:0,f:0,h:'',on:0});return{cards,links:{},notes:{},emo:{}}};
+const freshS=()=>({ready:true,phase:0,tEnd:0,tLeft:PH[0].m*60,run:false,title:'',ref:false,fmt:'3h'});
+let B=fresh(), S={ready:false,...freshS(),ready:false};
+let peers=[], tool='move', linkFrom=null, view={s:.35,x:20,y:20}, offline=true;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const img=id=>`c/${id}.jpg`;
+const clone=o=>JSON.parse(JSON.stringify(o));
+function merge(t,p){for(const k in p){const v=p[k];if(v&&typeof v==='object'&&!Array.isArray(v)&&t[k]&&typeof t[k]==='object')merge(t[k],v);else t[k]=v&&typeof v==='object'?clone(v):v}return t}
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}
+const rid=()=>Math.random().toString(36).slice(2,9);
+
+// ================= persistance (db partagée ou local) =================
+const pend={board:null,session:null},busy={board:false,session:false};
+const LKEY=()=>'fds-adulte-'+roomName;
+let refB=null,refS=null,readonly=false;
+let stamp=0,p2p=null;const bump=()=>stamp=Math.max(stamp+1,Date.now());
+function saveLocal(){try{localStorage.setItem(LKEY(),JSON.stringify({B,S,t:stamp}))}catch(e){}}
+function patch(w,p){merge(w==='board'?B:S,p);render();if(offline){bump();saveLocal();if(p2p)p2p.patch(w,p);return}if(readonly){toast("Lecture seule : demandez un droit « peut interagir » pour jouer.");return}pend[w]=pend[w]?merge(pend[w],p):clone(p);flush(w)}
+async function flush(w){if(busy[w]||!pend[w])return;busy[w]=true;const p=pend[w];pend[w]=null;const r=w==='board'?refB:refS;
+ try{await r.update(p)}catch(e){if(e&&e.code==='invalid_argument'){try{const snap=await r.get();if(!snap.exists){await r.set(merge(w==='board'?fresh():freshS(),p))}else{readonly=true;toast("Vos changements ne sont pas enregistrés : il faut le droit « peut interagir ».")}}catch(e2){readonly=true}}else if(e&&e.code==='unavailable'){await new Promise(r=>setTimeout(r,600+Math.random()*600));try{await r.update(p)}catch(e3){toast('Connexion instable : un changement a peut-être été perdu.')}}else if(e&&e.code==='quota_exceeded')toast('Espace de stockage plein.')}
+ busy[w]=false;flush(w)}
+async function setDoc(w,data){if(offline){if(w==='board')B=data;else S=data;bump();saveLocal();render();if(p2p)p2p.full();return}
+ if(w==='board')B=clone(data);else S=clone(data);render();try{await (w==='board'?refB:refS).set(data)}catch(e){toast("Impossible d'enregistrer : vérifiez vos droits sur la page.")}}
+
+// ================= entrée dans la salle =================
+$('#joinf').addEventListener('submit',async e=>{e.preventDefault();
+ me.name=$('#fname').value.trim().slice(0,24)||'Joueur';
+ me.role=document.querySelector('input[name=role]:checked').value;
+ roomName=($('#froom').value||'dusol-1').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9_.-]+/g,'-').replace(/^[^a-z0-9]+/,'').slice(0,30)||'dusol-1';
+ let h=0;for(const ch of me.name)h=(h*31+ch.charCodeAt(0))>>>0;me.color=PCOL[h%PCOL.length];
+ try{localStorage.setItem('fds-me',JSON.stringify({n:me.name,r:me.role,room:roomName}))}catch(e){}
+ $('#lobby').classList.add('hide');$('#app').classList.remove('hide');
+ $('#roomname').textContent='Salle '+roomName;
+ fit();render();connect();
+ let seen=false;try{seen=localStorage.getItem('fds-tut')}catch(e){}
+ if(!seen)tutorial();
+});
+try{const o=JSON.parse(localStorage.getItem('fds-me')||'null');if(o){$('#fname').value=o.n||'';$('#froom').value=o.room||'dusol-1';const r=document.querySelector(`input[name=role][value="${o.r==='a'?'a':'p'}"]`);if(r)r.checked=true}}catch(e){}
+
+async function connect(){
+ // local d'abord
+ try{const o=JSON.parse(localStorage.getItem(LKEY())||'null');if(o&&o.B&&o.B.cards){B=o.B;S=o.S;stamp=+o.t||0;fixB()}}catch(e){}
+ render();
+ let to=setTimeout(()=>{if(offline&&!p2p)toast('Mode découverte sur cet écran : la connexion partagée ne répond pas.')},12000);
+ db=null
+ if(db){
+  offline=false;
+  refS=db.doc('salles/'+roomName);refB=db.doc('salles/'+roomName+'/s/board');
+  refS.onSnapshot(snap=>{clearTimeout(to);if(!snap.exists){if(!snap.metadata.fromCache){S={...freshS(),ready:false};render()}return}S=merge(clone(snap.data()),pend.session||{});render()},e=>{toast('Salle partagée indisponible.')});
+  refB.onSnapshot(snap=>{if(!snap.exists){if(!snap.metadata.fromCache){B=fresh();render()}return}const d=clone(snap.data());const f=fresh();for(const id of IDS)if(!d.cards||!d.cards[id]){d.cards=d.cards||{};d.cards[id]=f.cards[id]}d.links=d.links||{};d.notes=d.notes||{};d.emo=d.emo||{};B=merge(d,pend.board||{});render()},e=>{});
+ }else{S.ready=true;clearTimeout(to);startP2P()}
+ room=null
+ if(room){try{nroom=await room.join('fds-'+roomName);nroom.onPeers(ch=>{peers=ch.peers;renderPeers();renderRemote()});pres({n:me.name,c:me.color,r:me.role})}catch(e){nroom=null}}
+}
+let lastPres=0,presQ=null,myPres={};
+function fixB(){const f=fresh();B.cards=B.cards||{};for(const id of IDS)if(!B.cards[id])B.cards[id]=f.cards[id];B.links=B.links||{};B.notes=B.notes||{};B.emo=B.emo||{};S.ready=true}
+function startP2P(){if(!window.Trystero)return;try{
+ const r=Trystero.joinRoom({appId:'fresque-du-sol-salle-dusol-2026'},'salle-'+roomName);
+ const [sP,gP]=r.makeAction('patch'),[sF,gF]=r.makeAction('full'),[sW,gW]=r.makeAction('want'),[sR,gR]=r.makeAction('pres');
+ const pm={};const upd=()=>{peers=Object.values(pm);renderPeers();renderRemote()};
+ Object.assign(myPres,{n:me.name,c:me.color,r:me.role});
+ p2p={patch:(w,p)=>sP({w,p,t:stamp}),full:(to)=>sF({B,S,t:stamp},to),pres:(to)=>sR(myPres,to)};
+ gP(d=>{if(!d||!d.p||typeof d.p!=='object')return;merge(d.w==='board'?B:S,d.p);stamp=Math.max(stamp,+d.t||0);saveLocal();render()});
+ gF(d=>{if(!d||!d.B||!d.B.cards||!d.S||!((+d.t||0)>stamp))return;B=d.B;S=d.S;stamp=+d.t;fixB();saveLocal();render()});
+ gW((d,id)=>{if(stamp>0)p2p.full(id)});
+ gR((d,id)=>{if(d&&typeof d==='object'){pm[id]={presence:d,sameTab:false};upd()}});
+ r.onPeerJoin(id=>{p2p.pres(id);sW({},id);toast('Un joueur vient d\'entrer dans la salle.')});
+ r.onPeerLeave(id=>{delete pm[id];upd()});
+ setInterval(()=>p2p.pres(),4000);
+ addEventListener('beforeunload',()=>{try{r.leave()}catch(e){}});
+}catch(e){p2p=null;toast('Connexion multijoueur impossible : mode découverte sur cet écran.')}}
+function pres(p,force){if(p2p){Object.assign(myPres,p);const now=Date.now();clearTimeout(pres.t);if(force||now-lastPres>60){p2p.pres();lastPres=now}else pres.t=setTimeout(()=>{p2p.pres();lastPres=Date.now()},70);return}if(!nroom)return;presQ=Object.assign(presQ||{},p);const now=Date.now();if(force||now-lastPres>45){nroom.presence(presQ).catch(()=>{});presQ=null;lastPres=now}else{clearTimeout(pres.t);pres.t=setTimeout(()=>{if(presQ){nroom.presence(presQ).catch(()=>{});presQ=null;lastPres=Date.now()}},50)}}
+
+// ================= joueurs =================
+function players(){const names=new Map();for(const p of peers){const pr=p.presence||{};if(typeof pr.n==='string'&&pr.n)names.set(pr.n,{n:pr.n,c:typeof pr.c==='string'?pr.c:'#888',r:pr.r==='a'?'a':'p'})}if(!names.has(me.name))names.set(me.name,{n:me.name,c:me.color,r:me.role});return[...names.values()]}
+function renderPeers(){const ps=players();const cnt={};for(const id in B.cards){const c=B.cards[id];if(c.on===1&&c.h)cnt[c.h]=(cnt[c.h]||0)+1}
+ $('#peers').innerHTML=ps.map(p=>`<span class="peer"><i style="background:${esc(p.c)}">${esc(p.n.slice(0,1).toUpperCase())}</i><b>${esc(p.n)}</b><small>${p.r==='a'?'animateur':(cnt[p.n]||0)+' carte(s)'}${p.n===me.name?' · vous':''}</small></span>`).join('')}
+
+// ================= vue (zoom / déplacement) =================
+const vp=$('#vp'),world=$('#world');
+function applyView(){world.style.transform=`translate(${view.x}px,${view.y}px) scale(${view.s})`}
+function fit(){const r=vp.getBoundingClientRect();const s=Math.min((r.width-20)/3200,(r.height-60)/2000);view={s:Math.max(.12,s),x:(r.width-3200*Math.max(.12,s))/2,y:50};applyView()}
+function zoom(f,cx,cy){const r=vp.getBoundingClientRect();cx=cx??r.width/2;cy=cy??r.height/2;const ns=Math.min(2.2,Math.max(.12,view.s*f));view.x=cx-(cx-view.x)*ns/view.s;view.y=cy-(cy-view.y)*ns/view.s;view.s=ns;applyView()}
+$('#zin').onclick=()=>zoom(1.25);$('#zout').onclick=()=>zoom(.8);$('#zfit').onclick=fit;
+vp.addEventListener('wheel',e=>{e.preventDefault();const r=vp.getBoundingClientRect();zoom(e.deltaY<0?1.12:.89,e.clientX-r.left,e.clientY-r.top)},{passive:false});
+addEventListener('resize',()=>{});
+function toWorld(cx,cy){const r=vp.getBoundingClientRect();return{x:(cx-r.left-view.x)/view.s,y:(cy-r.top-view.y)/view.s}}
+document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
+function setTool(t){tool=t;linkFrom=null;document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('on',b.dataset.tool===t));vp.classList.toggle('linking',t==='link');vp.classList.toggle('noting',t==='note');hint(t==='link'?'Touchez une première carte, puis la carte à laquelle elle est liée.':t==='note'?'Touchez la table là où vous voulez coller le post-it.':'');renderItems()}
+function hint(t){const h=$('#hint');h.textContent=t;h.classList.toggle('hide',!t)}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#dlg').open)setTool('move')});
+
+// ================= rendu =================
+const els={};
+function cardEl(id){let el=els[id];if(!el){el=document.createElement('div');el.dataset.id=id;el.tabIndex=0;els[id]=el;$('#items').appendChild(el)}return el}
+function renderItems(){
+ const live=new Set();
+ for(const id of IDS){const c=B.cards[id];if(!c||c.on!==2)continue;live.add(id);const el=cardEl(id);const k=CARD[id].k;
+  const txt=c.f===1;const want=txt?'t':'i';
+  if(el.dataset.face!==want){el.dataset.face=want;if(txt){el.className='card txt';el.style.borderColor=KCOL[k]||'#6cc04a';el.innerHTML=`<b>Carte ${esc(CARD[id].n||'')} · à deviner</b><span>${esc((CARD[id].b||[]).join(' '))}</span>`}else{el.className='card';el.style.borderColor='';el.innerHTML=`<img src="${img(id)}" alt="${esc(CARD[id].t)}" draggable="false">`}}
+  if(drag&&drag.id===id&&drag.moved)continue;
+  el.style.left=c.x+'px';el.style.top=c.y+'px';el.style.zIndex=c.z||1;el.classList.toggle('sel',linkFrom===id);el.setAttribute('aria-label',txt?'Carte à deviner':CARD[id].t)}
+ for(const nid in B.notes){const n=B.notes[nid];if(!n)continue;const key='n:'+nid;live.add(key);let el=els[key];if(!el){el=document.createElement('div');el.className='note';el.dataset.nid=nid;el.tabIndex=0;els[key]=el;$('#items').appendChild(el)}
+  const html=`${esc(n.t)}<small>${esc(n.by)}</small>`;if(el.dataset.h!==html){el.dataset.h=html;el.innerHTML=html}el.style.background=NOTECOL.includes(n.c)?n.c:NOTECOL[0];
+  if(drag&&drag.nid===nid&&drag.moved)continue;el.style.left=n.x+'px';el.style.top=n.y+'px';el.style.zIndex=(n.z||1)+1}
+ for(const k in els)if(!live.has(k)){els[k].remove();delete els[k]}
+ renderLinks();renderRemote();
+}
+function pos(id){const el=els[id];const c=B.cards[id];if(!c||c.on!==2)return null;if(el&&drag&&drag.id===id&&drag.moved)return{x:parseFloat(el.style.left)+75,y:parseFloat(el.style.top)+75};const rp=remoteDrag[id];if(rp)return{x:rp.x+75,y:rp.y+75};return{x:c.x+75,y:c.y+75}}
+function seg(a,b){const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1;const r=82;return{x1:a.x+dx/d*r,y1:a.y+dy/d*r,x2:b.x-dx/d*r,y2:b.y-dy/d*r}}
+function renderLinks(){
+ let h='';for(const lid in B.links){const l=B.links[lid];if(!l)continue;const a=pos(l.a),b=pos(l.b);if(!a||!b)continue;const s=seg(a,b);
+  h+=`<line x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="#3a2418" stroke-width="5" marker-end="url(#ar)"/><line class="hit" data-lid="${esc(lid)}" x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}"/>`}
+ $('#linkg').innerHTML=h;
+ let r='';if(S.ref){for(const [x,y] of DATA.ref){const a=pos(x),b=pos(y);if(!a||!b)continue;const s=seg(a,b);r+=`<line x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="#f39200" stroke-width="4" stroke-dasharray="12 10" marker-end="url(#ar2)" opacity=".85"/>`}}
+ $('#refg').innerHTML=r;
+}
+const remoteDrag={};
+function renderRemote(){
+ for(const k in remoteDrag)delete remoteDrag[k];
+ let h='';for(const p of peers){if(p.sameTab)continue;const pr=p.presence||{};const col=typeof pr.c==='string'?pr.c:'#09f';
+  if(pr.d&&typeof pr.d==='object'&&CARD[pr.d.id]&&isFinite(pr.d.x)&&isFinite(pr.d.y)){remoteDrag[pr.d.id]={x:+pr.d.x,y:+pr.d.y};const el=els[pr.d.id];if(el){el.style.left=pr.d.x+'px';el.style.top=pr.d.y+'px';el.classList.add('remote');el.style.setProperty('--pc',col)}}
+  if(pr.cur&&isFinite(pr.cur.x)&&isFinite(pr.cur.y)&&typeof pr.n==='string'){h+=`<div class="cursor" style="left:${+pr.cur.x}px;top:${+pr.cur.y}px;transform:scale(${1/view.s})" ><svg viewBox="0 0 24 24"><path d="M2 2l8 20 3-8 8-3z" fill="${esc(col)}" stroke="#fff" stroke-width="1.5"/></svg><span style="background:${esc(col)}">${esc(pr.n)}</span></div>`}}
+ $('#cursors').innerHTML=h;
+ for(const id in els){if(!id.startsWith('n:')&&!remoteDrag[id]&&els[id].classList.contains('remote')){els[id].classList.remove('remote');const c=B.cards[id];if(c&&!(drag&&drag.id===id)){els[id].style.left=c.x+'px';els[id].style.top=c.y+'px'}}}
+ // lignes à jour si une carte distante bouge
+ if(Object.keys(remoteDrag).length)renderLinks();
+}
+function renderHand(){
+ const mine=IDS.filter(id=>B.cards[id]&&B.cards[id].on===1&&B.cards[id].h===me.name);
+ $('#handtitle').textContent=`Ma main (${mine.length})`;
+ $('#hand').innerHTML=mine.length?mine.map(id=>`<button class="hc" data-id="${id}" aria-label="${esc(CARD[id].t)}"><img src="${img(id)}" alt=""></button>`).join(''):`<span class="empty">${me.role==='a'?"Vous êtes l'animateur : distribuez les cartes depuis le panneau de droite.":"Pas de carte pour l'instant. L'animateur va distribuer les lots."}</span>`;
+}
+function fmtT(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function left(){return S.run?Math.max(0,Math.round((S.tEnd-Date.now())/1000)):(S.tLeft||0)}
+function renderClock(){const l=left();$('#clock').textContent=fmtT(l);$('#clock').classList.toggle('late',l<=60);$('#phname').textContent=`${S.phase+1}/${PH.length} · ${PH[S.phase].n}`}
+setInterval(()=>{if(!$('#app').classList.contains('hide'))renderClock()},500);
+function dur(i){return(S.fmt==='1h'?PH[i].m1:PH[i].m)*60}
+function renderSide(){
+ const P=PH[S.phase];const A=me.role==='a';let h='';
+ if(!S.ready&&!offline){h+=`<div class="box"><h3>Salle vide</h3>${A?`<p>Préparez la salle pour commencer une partie.</p><button id="init">Préparer la salle</button>`:"<p>En attente de l'animateur, qui doit préparer la salle.</p>"}</div>`;$('#side').innerHTML=h;bindSide();return}
+ h+=`<div class="box"><h3>${esc(P.n)}</h3><p>${esc(P.p)}</p></div>`;
+ if(S.phase===9)h+=`<div class="box"><h3>Mon émotion</h3><div class="emos">${EMOS.map(e=>`<button data-emo="${esc(e)}" class="${B.emo[me.name]===e?'on':''}">${esc(e)}</button>`).join('')}</div><p class="small" style="margin-top:8px">${Object.entries(B.emo).filter(([n,e])=>e&&EMOS.includes(e)).map(([n,e])=>esc(n)+' : '+esc(e)).join(' · ')||'Personne n\'a encore choisi.'}</p></div>`;
+ if(P.title)h+=`<div class="box"><h3>Titre de la fresque</h3><div class="row"><input id="ttl" maxlength="80" value="${esc(S.title)}" aria-label="Titre"><button id="ttlok">Valider</button></div></div>`;
+ if(A){
+  h+=`<div class="box"><h3>Animateur</h3><div class="row"><button id="tplay">${S.run?'Pause':'Démarrer le minuteur'}</button><button class="alt" id="trst">Remettre</button></div>
+  <div class="row" style="margin-top:8px"><button class="alt" id="prev" ${S.phase?'':'disabled'}>Phase précédente</button><button id="next" ${S.phase<PH.length-1?'':'disabled'}>Phase suivante</button></div>
+  <div class="say">« ${esc(P.say)} »</div><ul>${P.a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+  <div class="row" style="margin-top:8px">${P.lot===1?`<button id="lot1">Poser les 15 cartes face texte</button><button class="alt" data-deal="1">Distribuer plutôt</button>`:''}${P.lot>1?`<button data-deal="${P.lot}">Distribuer le lot ${P.lot}</button>`:''}${P.roles?`<button id="roles">Distribuer les rôles</button><button class="alt" id="hintc">Montrer une piste d'action</button>`:''}</div></div>`;
+  h+=`<details class="box" id="setd" ${setOpen?"open":""}><summary><b>Réglages de la partie</b></summary>
+  <div class="row" style="margin-top:8px"><label class="small" style="display:grid;gap:4px;flex:1">Minutage<select id="fmt"><option value="3h" ${S.fmt!=='1h'?'selected':''}>Officiel, environ 3 h</option><option value="1h" ${S.fmt==='1h'?'selected':''}>Express 1 h (à faire valider par l'ADEME)</option></select></label></div>
+  <div class="row" style="margin-top:8px"><button class="alt" id="ref">${S.ref?'Masquer':'Afficher'} les liens suggérés</button></div>
+  <p class="small">Liens suggérés : relations évoquées dans les textes au dos des cartes, à titre indicatif. ${linkScore()}</p>
+  <div class="row"><button class="alt" id="copy">Copier le bilan</button><button class="alt" id="reset">Nouvelle partie</button></div></details>`;
+ }else{h+=`<div class="box"><h3>Comment jouer</h3><ul><li>Touchez une carte de votre main pour la lire, puis expliquez-la aux autres avec vos mots.</li><li>Glissez-la sur la table, près des cartes qui lui sont liées.</li><li>« Relier deux cartes » trace une flèche de cause à effet. « Post-it » ajoute une idée.</li><li>Molette ou boutons + et − pour zoomer, glisser le fond pour se déplacer.</li></ul></div>`}
+ h+=`<div class="box"><h3>Où en est la table</h3><p class="small">${stats()}</p></div>`;
+ $('#side').innerHTML=h;bindSide();
+}
+function stats(){let t=0,hd=0,txt=0;for(const id in B.cards){const c=B.cards[id];if(CARD[id].l>5)continue;if(c.on===2){t++;if(c.f===1)txt++}if(c.on===1)hd++}const L=Object.values(B.links).filter(Boolean).length,N=Object.values(B.notes).filter(Boolean).length;return `${t} carte(s) sur la table dont ${txt} encore face texte, ${hd} en main, ${L} lien(s), ${N} post-it(s).`}
+function linkScore(){const set=new Set(DATA.ref.map(([a,b])=>[a,b].sort().join('-')));const mine=Object.values(B.links).filter(Boolean);const hit=mine.filter(l=>set.has([l.a,l.b].sort().join('-'))).length;return mine.length?`Vos liens qui en font partie : ${hit} sur ${mine.length}.`:''}
+function render(){if($('#app').classList.contains('hide'))return;const t=S.title&&String(S.title).trim();const tb=$('#titleban');tb.textContent=t?String(S.title):'Titre de la fresque : à trouver à la fin';tb.classList.toggle('empty',!t);renderItems();renderHand();renderPeers();renderClock();if(!document.activeElement||!document.activeElement.closest||!document.activeElement.closest('#side')||document.activeElement.tagName==='BUTTON')renderSide()}
+
+// ================= actions animateur =================
+let setOpen=false;
+function bindSide(){
+ const sd=document.getElementById('setd');if(sd)sd.ontoggle=()=>{setOpen=sd.open};
+ const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};
+ on('init',()=>{setDoc('session',freshS());setDoc('board',fresh())});
+ on('tplay',()=>{if(S.run)patch('session',{run:false,tLeft:left()});else patch('session',{run:true,tEnd:Date.now()+left()*1000})});
+ on('trst',()=>patch('session',{run:false,tLeft:dur(S.phase)}));
+ on('prev',()=>goPhase(S.phase-1));on('next',()=>goPhase(S.phase+1));
+ on('lot1',placeLot1);on('roles',dealRoles);on('hintc',showHint);
+ on('ref',()=>patch('session',{ref:!S.ref}));
+ on('reset',()=>confirmDlg('Nouvelle partie ?','Toutes les cartes reviennent dans la pioche, les liens et post-its sont effacés pour toute la salle.',()=>{setDoc('board',fresh());setDoc('session',{...freshS(),fmt:S.fmt,tLeft:dur(0)})}));
+ on('copy',copyBilan);
+ on('ttlok',()=>patch('session',{title:($('#ttl').value||'').slice(0,80)}));
+ const f=$('#fmt');if(f)f.onchange=()=>{const fmt=f.value==='1h'?'1h':'3h';patch('session',{fmt,run:false,tLeft:(fmt==='1h'?PH[S.phase].m1:PH[S.phase].m)*60})};
+ document.querySelectorAll('[data-deal]').forEach(b=>b.onclick=()=>deal(+b.dataset.deal));
+ document.querySelectorAll('[data-emo]').forEach(b=>b.onclick=()=>patch('board',{emo:{[me.name]:b.dataset.emo}}));
+}
+function goPhase(i){patch('session',{phase:i,run:false,tLeft:(S.fmt==='1h'?PH[i].m1:PH[i].m)*60})}
+function dealTargets(){const ps=players().filter(p=>p.r==='p').map(p=>p.n);return ps.length?ps:[me.name]}
+function deal(l){const ids=lotIds(l).filter(id=>B.cards[id].on===0);if(!ids.length){toast('Ce lot est déjà distribué.');return}const ps=dealTargets();const p={cards:{}};ids.forEach((id,i)=>p.cards[id]={on:1,h:ps[i%ps.length],f:0});patch('board',p);toast(`Lot ${l} distribué à ${ps.length} joueur(s).`)}
+function placeLot1(){const ids=lotIds(1).filter(id=>B.cards[id].on===0);if(!ids.length){toast('Les cartes du lot 1 sont déjà en jeu.');return}const p={cards:{}};ids.forEach((id,i)=>p.cards[id]={on:2,h:'',f:1,x:80+(i%5)*190,y:200+Math.floor(i/5)*190,z:1});patch('board',p)}
+function dealRoles(){const ids=ROLES.map(r=>r[0]).filter(id=>B.cards[id].on===0).sort(()=>Math.random()-.5);const ps=dealTargets();if(!ids.length){toast('Les rôles sont déjà distribués.');return}const p={cards:{}};ps.forEach((n,i)=>{if(ids[i])p.cards[ids[i]]={on:1,h:n}});patch('board',p);toast('Rôles distribués.')}
+function showHint(){const ids=ACTS.map(a=>a[0]).filter(id=>B.cards[id].on===0);if(!ids.length){toast('Toutes les pistes sont déjà montrées.');return}const id=ids[0];const k=ACTS.length-ids.length;patch('board',{cards:{[id]:{on:2,f:0,h:'',x:2380+(k%4)*190,y:1260+Math.floor(k/4)*180,z:1}}})}
+function copyBilan(){const notes=Object.values(B.notes).filter(Boolean);const act=notes.filter(n=>n.x>2330&&n.y<1150),pas=notes.filter(n=>n.x>2330&&n.y>=1150),other=notes.filter(n=>n.x<=2330);
+ const t=`Fresque du Sol – salle ${roomName}\nTitre : ${S.title||'(sans titre)'}\n\nActions proposées :\n${act.map(n=>'- '+n.t+' ('+n.by+')').join('\n')||'-'}\n\nProchains petits pas :\n${pas.map(n=>'- '+n.t+' ('+n.by+')').join('\n')||'-'}\n\nAutres idées :\n${other.map(n=>'- '+n.t+' ('+n.by+')').join('\n')||'-'}\n\nÉmotions : ${Object.entries(B.emo).filter(([n,e])=>e).map(([n,e])=>n+' : '+e).join(', ')||'-'}`;
+ navigator.clipboard.writeText(t).then(()=>toast('Bilan copié.'),()=>{openDlg(`<div class="tut"><h3>Bilan</h3><textarea rows="12" readonly>${esc(t)}</textarea></div>`,'')})}
+
+// ================= dialogues =================
+const dlg=$('#dlg');
+function openDlg(b,f){$('#dlgb').innerHTML=b;$('#dlgf').innerHTML=f+'<button class="alt" data-close>Fermer</button>';dlg.showModal()}
+dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.closest('[data-close]'))dlg.close()});
+function confirmDlg(t,m,ok){openDlg(`<div class="tut"><h3>${esc(t)}</h3><p>${esc(m)}</p></div>`,'<button data-ok>Confirmer</button>');$('#dlgf [data-ok]').onclick=()=>{dlg.close();ok()}}
+function showCard(id){const c=B.cards[id],d=CARD[id];const txt=c.on===2&&c.f===1;const inHand=c.on===1;
+ const body=`<div class="dlg">${txt?`<div class="q" style="background:${KCOL[d.k]}">?</div>`:`<img src="${img(id)}" alt="">`}<div>${txt?'<h3>Définition à deviner</h3>':`<h3>${esc(d.t)}</h3><p class="small" style="color:#6f5b50">${d.k in KIND?esc(KIND[d.k])+' · lot '+d.l+' · carte '+d.n:''}</p>`}${(d.b||[]).map(p=>`<p>${esc(p)}</p>`).join('')}${inHand?'<p class="small" style="color:#6f5b50">Conseil : lisez dans votre tête, puis expliquez aux autres avec vos mots avant de poser la carte.</p>':''}</div></div>`;
+ let f='';if(txt)f+='<button data-flip>On a trouvé : retourner la carte</button>';
+ if(c.on===2&&c.f===0&&d.l===1)f+='<button class="alt" data-unflip>Remettre face texte</button>';
+ if(c.on===2&&me.role==='a')f+='<button class="alt" data-back>Remettre dans la pioche</button>';
+ if(inHand)f+='<button data-place>Poser sur la table</button>';
+ openDlg(body,f);
+ const q=s=>$('#dlgf '+s);
+ if(q('[data-flip]'))q('[data-flip]').onclick=()=>{patch('board',{cards:{[id]:{f:0}}});dlg.close()};
+ if(q('[data-unflip]'))q('[data-unflip]').onclick=()=>{patch('board',{cards:{[id]:{f:1}}});dlg.close()};
+ if(q('[data-back]'))q('[data-back]').onclick=()=>{const p={cards:{[id]:{on:0,h:'',f:0}},links:{}};for(const lid in B.links){const l=B.links[lid];if(l&&(l.a===id||l.b===id))p.links[lid]=null}patch('board',p);dlg.close()};
+ if(q('[data-place]'))q('[data-place]').onclick=()=>{const r=vp.getBoundingClientRect();const w=toWorld(r.left+r.width/2,r.top+r.height/2);placeCard(id,w.x-75+Math.random()*60,w.y-75+Math.random()*60);dlg.close()};
+}
+function noteDlg(nid,at){const n=nid?B.notes[nid]:null;const cur=n?n.c:NOTECOL[0];
+ openDlg(`<div class="tut"><h3>${n?'Modifier le post-it':'Nouveau post-it'}</h3><textarea id="nt" rows="4" maxlength="160" aria-label="Texte du post-it">${esc(n?n.t:'')}</textarea><div class="row" style="margin-top:10px" id="ncol">${NOTECOL.map(c=>`<button data-c="${c}" aria-label="Couleur" style="background:${c};min-width:44px;${c===cur?'outline:3px solid #2b1c14':''}">&nbsp;</button>`).join('')}</div></div>`,`${n?'<button class="alt" data-del>Supprimer</button>':''}<button data-ok>Coller</button>`);
+ let col=cur;$('#ncol').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;col=b.dataset.c;$('#ncol').querySelectorAll('button').forEach(x=>x.style.outline=x===b?'3px solid #2b1c14':'')};
+ setTimeout(()=>$('#nt').focus(),50);
+ $('#dlgf [data-ok]').onclick=()=>{const t=$('#nt').value.trim().slice(0,160);if(!t){dlg.close();return}if(n)patch('board',{notes:{[nid]:{t,c:col}}});else patch('board',{notes:{[rid()]:{t,c:col,by:me.name,x:Math.round(at.x-85),y:Math.round(at.y-55),z:zTop()}}});dlg.close()};
+ if(n)$('#dlgf [data-del]').onclick=()=>{patch('board',{notes:{[nid]:null}});dlg.close()};
+}
+function tutorial(){openDlg(`<div class="tut"><h2>Bienvenue dans la salle, ${esc(me.name)}</h2><ol>
+<li><b>Le principe.</b> Comme en salle : on construit ensemble une fresque qui explique ce qu'est un sol, ses fonctions, les services qu'il nous rend, les menaces et les solutions. Pas de concours, on discute.</li>
+<li><b>Votre main</b> (en bas). L'animateur distribue les cartes lot par lot. Touchez une carte pour la lire, puis expliquez-la aux autres sur Meet avec vos mots.</li>
+<li><b>La table</b> (au centre). Glissez la carte de votre main vers la table. Tout le monde la voit bouger en direct, avec votre prénom.</li>
+<li><b>Relier et écrire.</b> « Relier deux cartes » trace une flèche de cause à effet. « Post-it » ajoute une idée, une question, une action.</li>
+<li><b>L'animateur</b> pilote les phases et le minuteur en haut. Le panneau de droite dit toujours ce qu'on fait maintenant.</li></ol></div>`,'<button data-close>C\'est parti</button>');try{localStorage.setItem('fds-tut','1')}catch(e){}}
+$('#help').onclick=tutorial;
+
+// ================= glisser =================
+let drag=null,pan=null;
+function zTop(){let z=1;for(const id in B.cards)z=Math.max(z,B.cards[id].z||1);for(const n in B.notes)if(B.notes[n])z=Math.max(z,B.notes[n].z||1);return z+1}
+function placeCard(id,x,y){x=Math.round(Math.min(3040,Math.max(0,x)));y=Math.round(Math.min(1840,Math.max(120,y)));patch('board',{cards:{[id]:{on:2,h:'',x,y,z:zTop()}}})}
+vp.addEventListener('pointerdown',e=>{
+ if(e.target.closest('.tools'))return;
+ const cardE=e.target.closest('#items .card'),noteE=e.target.closest('#items .note'),hit=e.target.closest('line.hit');
+ if(tool==='link'&&cardE){const id=cardE.dataset.id;if(!linkFrom){linkFrom=id;renderItems();hint('Maintenant, touchez la carte liée.')}else if(linkFrom!==id){const a=linkFrom;linkFrom=null;const dup=Object.values(B.links).some(l=>l&&((l.a===a&&l.b===id)||(l.a===id&&l.b===a)));if(!dup)patch('board',{links:{[rid()]:{a,b:id,by:me.name}}});hint('Lien tracé. Touchez une autre carte pour un nouveau lien, ou « Déplacer » pour finir.')}return}
+ if(tool==='note'&&!cardE&&!noteE){const w=toWorld(e.clientX,e.clientY);noteDlg(null,w);setTool('move');return}
+ if(hit){const lid=hit.dataset.lid;const l=B.links[lid];if(l)confirmDlg('Supprimer ce lien ?',`${CARD[l.a].t} → ${CARD[l.b].t}`,()=>patch('board',{links:{[lid]:null}}));return}
+ if(cardE||noteE){const w=toWorld(e.clientX,e.clientY);const el=cardE||noteE;drag={id:cardE?cardE.dataset.id:null,nid:noteE?noteE.dataset.nid:null,el,ox:w.x-parseFloat(el.style.left),oy:w.y-parseFloat(el.style.top),x0:e.clientX,y0:e.clientY,moved:false};el.setPointerCapture(e.pointerId);return}
+ pan={x0:e.clientX,y0:e.clientY,vx:view.x,vy:view.y};vp.setPointerCapture(e.pointerId);
+});
+vp.addEventListener('pointermove',e=>{
+ const w=toWorld(e.clientX,e.clientY);pres({cur:{x:Math.round(w.x),y:Math.round(w.y)}});
+ if(pan){view.x=pan.vx+e.clientX-pan.x0;view.y=pan.vy+e.clientY-pan.y0;applyView();return}
+ if(drag){if(!drag.moved&&Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)>5){drag.moved=true;drag.el.style.zIndex=9999}
+  if(drag.moved){const x=Math.round(w.x-drag.ox),y=Math.round(w.y-drag.oy);drag.el.style.left=x+'px';drag.el.style.top=y+'px';if(drag.id){pres({d:{id:drag.id,x,y}});renderLinks()}}}
+});
+vp.addEventListener('pointerup',e=>{
+ if(pan){pan=null;return}
+ if(!drag)return;const d=drag;drag=null;
+ if(!d.moved){if(d.id)showCard(d.id);else noteDlg(d.nid);return}
+ const x=parseFloat(d.el.style.left),y=parseFloat(d.el.style.top);
+ if(d.id){pres({d:null},true);placeCard(d.id,x,y)}else patch('board',{notes:{[d.nid]:{x:Math.round(x),y:Math.round(y),z:zTop()}}});
+});
+vp.addEventListener('pointerleave',()=>pres({cur:null}));
+vp.addEventListener('keydown',e=>{const el=e.target.closest('.card');if(el&&(e.key==='Enter'||e.key===' ')){e.preventDefault();showCard(el.dataset.id)}const n=e.target.closest('.note');if(n&&e.key==='Enter'){e.preventDefault();noteDlg(n.dataset.nid)}});
+// main -> table
+let hd=null;
+$('#hand').addEventListener('pointerdown',e=>{const b=e.target.closest('.hc');if(!b)return;hd={id:b.dataset.id,x0:e.clientX,y0:e.clientY,moved:false,g:null};b.setPointerCapture(e.pointerId)});
+$('#hand').addEventListener('pointermove',e=>{if(!hd)return;if(!hd.moved&&Math.hypot(e.clientX-hd.x0,e.clientY-hd.y0)>6){hd.moved=true;hd.g=document.createElement('div');hd.g.className='ghost';hd.g.innerHTML=`<img src="${img(hd.id)}" alt="">`;document.body.appendChild(hd.g)}if(hd.moved){hd.g.style.left=e.clientX+'px';hd.g.style.top=e.clientY+'px'}});
+$('#hand').addEventListener('pointerup',e=>{if(!hd)return;const d=hd;hd=null;if(d.g)d.g.remove();if(!d.moved){showCard(d.id);return}const r=vp.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)return;const w=toWorld(e.clientX,e.clientY);placeCard(d.id,w.x-75,w.y-75)});
+$('#hand').addEventListener('pointercancel',()=>{if(hd&&hd.g)hd.g.remove();hd=null});
+}
+</script>
+</body>
+</html>
