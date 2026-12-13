@@ -152,8 +152,10 @@ dialog::backdrop{background:rgba(30,15,10,.6)}
   <h1 id="roomname">Salle</h1>
   <span class="ph" id="phname">Accueil</span>
   <span class="clock" id="clock">05:00</span>
+  <span id="net" style="font-weight:800;font-size:14px;color:#ffd08a">● connexion…</span>
   <div class="peers" id="peers"></div>
   <button class="dark" id="help" aria-label="Aide">Aide</button>
+  <button class="dark" id="quit">Quitter</button>
  </header>
  <div class="main">
   <div id="vp" aria-label="Table de la fresque">
@@ -197,7 +199,8 @@ dialog::backdrop{background:rgba(30,15,10,.6)}
 <dialog id="dlg"><div id="dlgb"></div><div class="foot" id="dlgf"></div></dialog>
 
 <script src="data.js"></script>
-<script src="trystero.js"></script>
+<script src="mqtt.min.js"></script>
+<script src="net.js"></script>
 <script>
 {
 // ================= données =================
@@ -265,14 +268,14 @@ $('#joinf').addEventListener('submit',async e=>{e.preventDefault();
  me.role=document.querySelector('input[name=role]:checked').value;
  roomName=($('#froom').value||'dusol-1').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9_.-]+/g,'-').replace(/^[^a-z0-9]+/,'').slice(0,30)||'dusol-1';
  let h=0;for(const ch of me.name)h=(h*31+ch.charCodeAt(0))>>>0;me.color=PCOL[h%PCOL.length];
- try{localStorage.setItem('fds-me',JSON.stringify({n:me.name,r:me.role,room:roomName}))}catch(e){}
+ try{localStorage.setItem('fds-me',JSON.stringify({n:me.name,r:me.role,room:roomName,in:1}))}catch(e){}
  $('#lobby').classList.add('hide');$('#app').classList.remove('hide');
  $('#roomname').textContent='Salle '+roomName;
  fit();render();connect();
  let seen=false;try{seen=localStorage.getItem('fds-tut')}catch(e){}
  if(!seen)tutorial();
 });
-try{const o=JSON.parse(localStorage.getItem('fds-me')||'null');if(o){$('#fname').value=o.n||'';$('#froom').value=o.room||'dusol-1';const r=document.querySelector(`input[name=role][value="${o.r==='a'?'a':'p'}"]`);if(r)r.checked=true}}catch(e){}
+try{const o=JSON.parse(localStorage.getItem('fds-me')||'null');if(o){$('#fname').value=o.n||'';$('#froom').value=o.room||'dusol-1';const r=document.querySelector(`input[name=role][value="${o.r==='a'?'a':'p'}"]`);if(r)r.checked=true;if(o.in&&o.n)setTimeout(()=>$('#joinf').requestSubmit(),0)}}catch(e){}
 
 async function connect(){
  // local d'abord
@@ -291,14 +294,18 @@ async function connect(){
 }
 let lastPres=0,presQ=null,myPres={};
 function fixB(){const f=fresh();B.cards=B.cards||{};for(const id of IDS)if(!B.cards[id])B.cards[id]=f.cards[id];B.links=B.links||{};B.notes=B.notes||{};B.emo=B.emo||{};S.ready=true}
-function startP2P(){if(!window.Trystero)return;try{
- const r=Trystero.joinRoom({appId:'fresque-du-sol-salle-dusol-2026'},'salle-'+roomName);
+function startP2P(){if(!window.SalleNet)return;try{
+ const r=SalleNet.joinRoom({},'salle-'+roomName);let svT=null;const keep=()=>{clearTimeout(svT);svT=setTimeout(()=>r.saveState({B,S,t:stamp}),1200)};
  const [sP,gP]=r.makeAction('patch'),[sF,gF]=r.makeAction('full'),[sW,gW]=r.makeAction('want'),[sR,gR]=r.makeAction('pres');
  const pm={};const upd=()=>{peers=Object.values(pm);renderPeers();renderRemote()};
  Object.assign(myPres,{n:me.name,c:me.color,r:me.role});
- p2p={patch:(w,p)=>sP({w,p,t:stamp}),full:(to)=>sF({B,S,t:stamp},to),pres:(to)=>sR(myPres,to)};
+ p2p={patch:(w,p)=>{sP({w,p,t:stamp});keep()},full:(to)=>{sF({B,S,t:stamp},to);if(!to)keep()},pres:(to)=>sR(myPres,to)};
+ const adopt=d=>{if(!d||!d.B||!d.B.cards||!d.S||!((+d.t||0)>stamp))return;B=d.B;S=d.S;stamp=+d.t;fixB();saveLocal();render()};
+ r.onSavedState(adopt);
+ let warned=false;r.onStatus((n,tot)=>{const el=document.getElementById('net');if(el){el.textContent=n?'● en ligne':'● hors ligne';el.style.color=n?'#8fe388':'#ff8a80';el.title=n+' relais sur '+tot}});
+ setTimeout(()=>{const el=document.getElementById('net');if(el&&el.textContent.includes('hors')&&!warned){warned=true;toast('Impossible de joindre les relais en ligne : vérifiez la connexion internet.')}},12000);
  gP(d=>{if(!d||!d.p||typeof d.p!=='object')return;merge(d.w==='board'?B:S,d.p);stamp=Math.max(stamp,+d.t||0);saveLocal();render()});
- gF(d=>{if(!d||!d.B||!d.B.cards||!d.S||!((+d.t||0)>stamp))return;B=d.B;S=d.S;stamp=+d.t;fixB();saveLocal();render()});
+ gF(adopt);
  gW((d,id)=>{if(stamp>0)p2p.full(id)});
  gR((d,id)=>{if(d&&typeof d==='object'){pm[id]={presence:d,sameTab:false};upd()}});
  r.onPeerJoin(id=>{p2p.pres(id);sW({},id);toast('Un joueur vient d\'entrer dans la salle.')});
@@ -457,6 +464,7 @@ function tutorial(){openDlg(`<div class="tut"><h2>Bienvenue dans la salle, ${esc
 <li><b>Relier et écrire.</b> « Relier deux cartes » trace une flèche de cause à effet. « Post-it » ajoute une idée, une question, une action.</li>
 <li><b>L'animateur</b> pilote les phases et le minuteur en haut. Le panneau de droite dit toujours ce qu'on fait maintenant.</li></ol></div>`,'<button data-close>C\'est parti</button>');try{localStorage.setItem('fds-tut','1')}catch(e){}}
 $('#help').onclick=tutorial;
+$('#quit').onclick=()=>confirmDlg('Quitter la salle ?','Vous pourrez revenir avec le même prénom et le même nom de salle : vos cartes vous attendront.',()=>{try{const o=JSON.parse(localStorage.getItem('fds-me')||'{}');o.in=0;localStorage.setItem('fds-me',JSON.stringify(o))}catch(e){}location.reload()});
 
 // ================= glisser =================
 let drag=null,pan=null;
@@ -489,7 +497,7 @@ vp.addEventListener('keydown',e=>{const el=e.target.closest('.card');if(el&&(e.k
 // main -> table
 let hd=null;
 $('#hand').addEventListener('pointerdown',e=>{const b=e.target.closest('.hc');if(!b)return;hd={id:b.dataset.id,x0:e.clientX,y0:e.clientY,moved:false,g:null};b.setPointerCapture(e.pointerId)});
-$('#hand').addEventListener('pointermove',e=>{if(!hd)return;if(!hd.moved&&Math.hypot(e.clientX-hd.x0,e.clientY-hd.y0)>6){hd.moved=true;hd.g=document.createElement('div');hd.g.className='ghost';hd.g.innerHTML=`<img src="${img(hd.id)}" alt="">`;document.body.appendChild(hd.g)}if(hd.moved){hd.g.style.left=e.clientX+'px';hd.g.style.top=e.clientY+'px'}});
+$('#hand').addEventListener('pointermove',e=>{if(!hd)return;if(!hd.moved&&Math.hypot(e.clientX-hd.x0,e.clientY-hd.y0)>6){hd.moved=true;hd.g=document.createElement('div');hd.g.className='ghost';hd.g.innerHTML=`<img src="${img(hd.id)}" alt="">`;document.body.appendChild(hd.g)}if(hd.moved){hd.g.style.left=e.clientX+'px';hd.g.style.top=e.clientY+'px';const w=toWorld(e.clientX,e.clientY);pres({cur:{x:Math.round(w.x),y:Math.round(w.y)}})}});
 $('#hand').addEventListener('pointerup',e=>{if(!hd)return;const d=hd;hd=null;if(d.g)d.g.remove();if(!d.moved){showCard(d.id);return}const r=vp.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)return;const w=toWorld(e.clientX,e.clientY);placeCard(d.id,w.x-75,w.y-75)});
 $('#hand').addEventListener('pointercancel',()=>{if(hd&&hd.g)hd.g.remove();hd=null});
 }

@@ -13,7 +13,7 @@ Une salle accueille un animateur et jusqu'à 8 participants. Pour un groupe plus
 
 ## Fonctionnement technique
 
-Site statique (HTML/JS, sans serveur). Les écrans se synchronisent en pair-à-pair (WebRTC) avec la bibliothèque [Trystero](https://github.com/dmotz/trystero) (licence MIT), qui passe par des relais publics Nostr pour se trouver. Aucune donnée n'est stockée sur un serveur : la partie vit dans les navigateurs connectés. Certains réseaux d'entreprise bloquent WebRTC.
+Site statique (HTML/JS, sans serveur). Les écrans se synchronisent par des relais MQTT publics et gratuits (EMQX, HiveMQ, Mosquitto) via WebSocket, avec la bibliothèque [MQTT.js](https://github.com/mqttjs/MQTT.js) (licence MIT). Ça fonctionne en wifi comme en 4G. Le dernier état de chaque salle est gardé par le relais, pour ceux qui arrivent en cours de partie. Les relais étant publics, n'y écrivez rien de confidentiel.
 
 ## Droits sur les cartes
 
