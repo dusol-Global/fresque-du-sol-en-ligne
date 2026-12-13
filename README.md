@@ -7,7 +7,11 @@ Salle virtuelle multijoueur pour jouer la Fresque du Sol (version adulte, 50 car
 1. Ouvrez le site.
 2. Tapez votre prénom et le **même nom de salle** que le reste du groupe.
 3. Choisissez **Animateur** (une personne) ou **Participant**.
-4. Parlez-vous en parallèle sur Meet, Zoom ou WhatsApp : la salle gère les cartes, pas le son.
+4. Échangez directement dans la salle :
+   - **💬 Discussion** : messages écrits en direct, historique retrouvé par ceux qui arrivent en retard ;
+   - **🎤 Note vocale** : enregistrez jusqu'à 60 s, tout le monde peut l'écouter ;
+   - **🎙️ Micro** : parole en direct (autorisez le micro dans le navigateur) ;
+   - **✋ Main** : demandez la parole ; l'animateur la donne d'un clic, et peut couper tous les micros.
 
 Une salle accueille un animateur et jusqu'à 8 participants. Pour un groupe plus grand, ouvrez plusieurs salles (`salle-1`, `salle-2`, …).
 
