@@ -201,6 +201,7 @@ dialog::backdrop{background:rgba(30,15,10,.6)}
 <script src="data.js"></script>
 <script src="mqtt.min.js"></script>
 <script src="net.js"></script>
+<script src="comms.js"></script>
 <script>
 {
 // ================= données =================
@@ -310,15 +311,16 @@ function startP2P(){if(!window.SalleNet)return;try{
  gR((d,id)=>{if(d&&typeof d==='object'){pm[id]={presence:d,sameTab:false};upd()}});
  r.onPeerJoin(id=>{p2p.pres(id);sW({},id);toast('Un joueur vient d\'entrer dans la salle.')});
  r.onPeerLeave(id=>{delete pm[id];upd()});
+ window.SalleCtx={r,me,roomName,toast,esc,pm,pres:(o)=>pres(o,true),myPres,players:()=>players(),renderPeers:()=>renderPeers()};if(window.initComms)window.initComms(window.SalleCtx);
  setInterval(()=>p2p.pres(),4000);
  addEventListener('beforeunload',()=>{try{r.leave()}catch(e){}});
 }catch(e){p2p=null;toast('Connexion multijoueur impossible : mode découverte sur cet écran.')}}
 function pres(p,force){if(p2p){Object.assign(myPres,p);const now=Date.now();clearTimeout(pres.t);if(force||now-lastPres>60){p2p.pres();lastPres=now}else pres.t=setTimeout(()=>{p2p.pres();lastPres=Date.now()},70);return}if(!nroom)return;presQ=Object.assign(presQ||{},p);const now=Date.now();if(force||now-lastPres>45){nroom.presence(presQ).catch(()=>{});presQ=null;lastPres=now}else{clearTimeout(pres.t);pres.t=setTimeout(()=>{if(presQ){nroom.presence(presQ).catch(()=>{});presQ=null;lastPres=Date.now()}},50)}}
 
 // ================= joueurs =================
-function players(){const names=new Map();for(const p of peers){const pr=p.presence||{};if(typeof pr.n==='string'&&pr.n)names.set(pr.n,{n:pr.n,c:typeof pr.c==='string'?pr.c:'#888',r:pr.r==='a'?'a':'p'})}if(!names.has(me.name))names.set(me.name,{n:me.name,c:me.color,r:me.role});return[...names.values()]}
+function players(){const names=new Map();for(const p of peers){const pr=p.presence||{};if(typeof pr.n==='string'&&pr.n)names.set(pr.n,{n:pr.n,c:typeof pr.c==='string'?pr.c:'#888',r:pr.r==='a'?'a':'p',h:!!pr.h,m:!!pr.m})}names.set(me.name,{n:me.name,c:me.color,r:me.role,h:!!myPres.h,m:!!myPres.m});return[...names.values()]}
 function renderPeers(){const ps=players();const cnt={};for(const id in B.cards){const c=B.cards[id];if(c.on===1&&c.h)cnt[c.h]=(cnt[c.h]||0)+1}
- $('#peers').innerHTML=ps.map(p=>`<span class="peer"><i style="background:${esc(p.c)}">${esc(p.n.slice(0,1).toUpperCase())}</i><b>${esc(p.n)}</b><small>${p.r==='a'?'animateur':(cnt[p.n]||0)+' carte(s)'}${p.n===me.name?' · vous':''}</small></span>`).join('')}
+ $('#peers').innerHTML=ps.map(p=>`<span class="peer"><i style="background:${esc(p.c)}">${esc(p.n.slice(0,1).toUpperCase())}</i><b>${esc(p.n)}</b>${p.h?' <span title="Main levée">✋</span>':''}${p.m?' <span title="Micro ouvert">🎙️</span>':''}<small>${p.r==='a'?'animateur':(cnt[p.n]||0)+' carte(s)'}${p.n===me.name?' · vous':''}</small></span>`).join('')}
 
 // ================= vue (zoom / déplacement) =================
 const vp=$('#vp'),world=$('#world');

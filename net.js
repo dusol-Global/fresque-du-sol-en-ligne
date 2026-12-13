@@ -7,7 +7,7 @@ const APP='dusol-fresque-sol-2026';
 function joinRoom(cfg,room){
  const id=Math.random().toString(36).slice(2,10)+Date.now().toString(36);
  const base=APP+'/'+String(room).replace(/[#+\/]/g,'-');
- const h={},seen=new Map(),peers=new Map();let pj=()=>{},pl=()=>{},onState=null,onStatus=()=>{};
+ const h={},seen=new Map(),peers=new Map();const pjs=[],pls=[];const pj=x=>pjs.forEach(f=>f(x)),pl=x=>pls.forEach(f=>f(x));let onState=null,onStatus=()=>{};
  let seq=0,lastState=null;const clients=[];
  const deliver=(m)=>{if(!m||m.from===id)return;if(m.to&&m.to!==id)return;
   if(m.mid){if(seen.has(m.mid))return;seen.set(m.mid,Date.now());if(seen.size>3000){const cut=Date.now()-60000;for(const [k,t] of seen)if(t<cut)seen.delete(k)}}
@@ -29,7 +29,7 @@ function joinRoom(cfg,room){
  setInterval(()=>{const now=Date.now();for(const [p,t] of peers)if(now-t>20000){peers.delete(p);pl(p)}},5000);
  return{
   makeAction:k=>[(d,to)=>send(k,JSON.parse(JSON.stringify(d)),to),f=>{h[k]=f}],
-  onPeerJoin:f=>{pj=f},onPeerLeave:f=>{pl=f},
+  selfId:id,onPeerJoin:f=>{pjs.push(f)},onPeerLeave:f=>{pls.push(f)},
   onStatus:f=>{onStatus=f;status()},
   // état complet gardé par le relais pour ceux qui arrivent quand la salle est vide
   saveState:(d)=>{const s=JSON.stringify({d});if(s===lastState)return;lastState=s;for(const c of clients)if(c.connected)c.publish(base+'/state',s,{qos:0,retain:true})},
