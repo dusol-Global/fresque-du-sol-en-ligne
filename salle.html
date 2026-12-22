@@ -116,10 +116,10 @@ svg#links line.hit{stroke:transparent;stroke-width:28;cursor:pointer}
 #celebrate small{display:block;font:700 20px Montserrat;color:#f3e2bd;margin-top:4px}
 #celebrate.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 .card.sel{outline:6px solid var(--gold);outline-offset:3px}
-.card.remote{box-shadow:0 0 0 5px var(--pc,#09f),0 8px 20px rgba(0,0,0,.35)}
+.card.remote{transition:left .16s linear,top .16s linear,transform .18s,box-shadow .18s;box-shadow:0 0 0 5px var(--pc,#09f),0 8px 20px rgba(0,0,0,.35)}
 .note{position:absolute;width:170px;min-height:110px;padding:12px;border-radius:4px;box-shadow:0 4px 10px rgba(0,0,0,.25);font:700 17px/1.25 Montserrat;color:var(--ink);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;white-space:pre-wrap;overflow-wrap:anywhere}
 .note small{display:block;font-weight:600;font-size:15px;opacity:.7;margin-top:6px}
-.cursor{position:absolute;pointer-events:none;z-index:9000;transform-origin:0 0}
+.cursor{transition:left .16s linear,top .16s linear;position:absolute;pointer-events:none;z-index:9000;transform-origin:0 0}
 .cursor svg{width:26px;height:26px;display:block}
 .cursor span{display:inline-block;color:#fff;font:700 15px Montserrat;padding:2px 8px;border-radius:8px;margin-left:16px;white-space:nowrap}
 .tools{position:absolute;left:8px;top:8px;display:flex;gap:6px;flex-wrap:wrap;z-index:5;max-width:calc(100% - 16px)}
@@ -171,6 +171,12 @@ footer.hand{background:var(--brown);color:#fff;padding:6px 10px;display:flex;gap
 #hand .hc img{width:100%;height:100%;pointer-events:none;display:block}
 #hand .empty{color:#e9d9c8;font-size:15px;align-self:center}
 #mnav{display:none}
+#hand .hc[data-neuf]{animation:recue .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes recue{from{opacity:0;transform:translateY(46px) rotate(-6deg)}}
+.toast,.banner{animation:arrive .28s cubic-bezier(.2,.8,.2,1) both}
+@keyframes arrive{from{opacity:0;transform:translateY(-12px)}}
+.menu,#reactMenu,dialog[open]{animation:ouvre .18s ease-out both}
+@keyframes ouvre{from{opacity:0;transform:translateY(-6px)}}
 .ghost{position:fixed;width:120px;height:120px;pointer-events:none;z-index:300;transform:translate(-50%,-50%) rotate(-4deg);border-radius:12px;overflow:hidden;box-shadow:0 12px 26px rgba(0,0,0,.45)}
 .ghost img{width:100%;height:100%}
 dialog{border:0;border-radius:18px;padding:0;max-width:min(780px,96vw);width:100%;max-height:92vh;background:#fff;color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.5);overflow:auto}

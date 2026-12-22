@@ -3,7 +3,7 @@ addEventListener('DOMContentLoaded',()=>{
  const jc=document.getElementById('jcount');if(jc){const d=Math.ceil((new Date(2026,11,19)-new Date(new Date().toDateString()))/864e5);jc.textContent=d>1?'J-'+d:d===1?'Demain':d===0?"C'est aujourd'hui !":'';if(!jc.textContent)jc.remove()}
  const h=document.querySelector('.hero');if(h&&!matchMedia('(prefers-reduced-motion: reduce)').matches)for(let i=0;i<14;i++){const s=document.createElement('i');s.className='spore';s.style.left=(Math.random()*100)+'%';s.style.bottom=(90+Math.random()*80)+'px';s.style.animationDelay=(-Math.random()*9)+'s';s.style.animationDuration=(7+Math.random()*6)+'s';const z=4+Math.random()*7;s.style.width=s.style.height=z+'px';h.appendChild(s)}
  const els=document.querySelectorAll('.lsec');els.forEach(e=>e.classList.add('reveal'));
- if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target)}}),{threshold:.12});els.forEach(e=>io.observe(e))}else els.forEach(e=>e.classList.add('in'));
+ if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target)}}),{rootMargin:'0px 0px -8% 0px'});els.forEach(e=>io.observe(e))}else els.forEach(e=>e.classList.add('in'));
 });
 'use strict';
 /* Page d'accueil : animation de découverte, vidéo, guides participant et animateur. */

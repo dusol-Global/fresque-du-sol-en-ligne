@@ -225,7 +225,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#dlg').open){setTool('mo
 // ================= rendu de la table =================
 const els={};const remoteDrag={};
 function cardEl(id){let el=els[id];if(!el){el=document.createElement('div');el.dataset.id=id;el.tabIndex=0;els[id]=el;$('#items').appendChild(el)}return el}
-function confetti(x,y,n=60){const cols=['#DFA851','#436336','#6cc04a','#e07a3f','#F5F1E8','#c94f4f'];for(let i=0;i<n;i++){const d=document.createElement('div');d.className='confetti';d.style.background=cols[i%cols.length];d.style.left=x+'px';d.style.top=y+'px';document.body.appendChild(d);const a=Math.random()*Math.PI*2,v=180+Math.random()*320,dx=Math.cos(a)*v,dy=Math.sin(a)*v-260;d.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:`translate(${dx}px,${dy+520}px) rotate(${Math.random()*900-450}deg)`,opacity:0}],{duration:1300+Math.random()*700,easing:'cubic-bezier(.2,.7,.4,1)'}).onfinish=()=>d.remove()}}
+function confetti(x,y,n=60){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const cols=['#DFA851','#436336','#6cc04a','#e07a3f','#F5F1E8','#c94f4f'];for(let i=0;i<n;i++){const d=document.createElement('div');d.className='confetti';d.style.background=cols[i%cols.length];d.style.left=x+'px';d.style.top=y+'px';document.body.appendChild(d);const a=Math.random()*Math.PI*2,v=180+Math.random()*320,dx=Math.cos(a)*v,dy=Math.sin(a)*v-260;d.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:`translate(${dx}px,${dy+520}px) rotate(${Math.random()*900-450}deg)`,opacity:0}],{duration:1300+Math.random()*700,easing:'cubic-bezier(.2,.7,.4,1)'}).onfinish=()=>d.remove()}}
 let celT;function celebrate(el,name){const r=el.getBoundingClientRect();confetti(r.left+r.width/2,r.top+r.height/2);let c=document.getElementById('celebrate');if(!c){c=document.createElement('div');c.id='celebrate';document.body.appendChild(c)}c.innerHTML=`🎉 Trouvé !<small>${esc(name)}</small>`;c.classList.add('on');clearTimeout(celT);celT=setTimeout(()=>c.classList.remove('on'),1800)}
 let lastProg=-1,lastOn=-1;function renderProg(){let t=0,on=0;for(const id in B.cards){const c=B.cards[id];if(CARD[id]&&c.on===2)on++;if(CARD[id]&&CARD[id].l<=5&&c.on===2&&c.f!==1)t++}if(lastOn===0&&on>0&&innerWidth<700)fit();lastOn=on;const P=$('#prog');if(!P)return;P.querySelector('i').style.width=(t/50*100)+'%';P.querySelector('b').textContent=t+'/50';if(lastProg>=0&&t>lastProg){P.classList.remove('bump');void P.offsetWidth;P.classList.add('bump')}if(lastProg>=0&&t===50&&lastProg<50){confetti(innerWidth/2,innerHeight/3,140)}lastProg=t}
 function renderItems(){const live=new Set();setTimeout(renderProg,0);
@@ -243,15 +243,19 @@ function seg(a,b){const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,r=82;return
 function renderLinks(){let h='';for(const lid in B.links){const l=B.links[lid];if(!l||l.del||!CARD[l.a]||!CARD[l.b])continue;const a=pos(l.a),b=pos(l.b);if(!a||!b)continue;const s=seg(a,b);
   h+=`<line x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="#4C371D" stroke-width="5" marker-end="url(#ar)"/><line class="hit" data-lid="${esc(lid)}" x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}"><title>Toucher pour supprimer ce lien</title></line>`}
  $('#linkg').innerHTML=h;let r='';if(S.ref)for(const [x,y] of DATA.ref){const a=pos(x),b=pos(y);if(!a||!b)continue;const s=seg(a,b);r+=`<line x1="${s.x1}" y1="${s.y1}" x2="${s.x2}" y2="${s.y2}" stroke="#DFA851" stroke-width="4" stroke-dasharray="12 10" marker-end="url(#ar2)" opacity=".9"/>`}$('#refg').innerHTML=r}
-function renderCursors(){let h='';const now=Date.now();let moved=false;const seenD=new Set();
+const curEls={};
+function renderCursors(){const vus=new Set();const now=Date.now();let moved=false;const seenD=new Set();
  for(const pid in pm){const p=pm[pid];if(!p||!online(pid))continue;const col=isCol(p.c)?p.c:'#09f';
   if(p.d&&typeof p.d==='object'&&CARD[p.d.id]&&isFinite(p.d.x)&&isFinite(p.d.y)){seenD.add(p.d.id);const o=remoteDrag[p.d.id];if(!o||o.x!==+p.d.x||o.y!==+p.d.y){remoteDrag[p.d.id]={x:+p.d.x,y:+p.d.y,c:col};moved=true}}
-  if(p.cur&&isFinite(p.cur.x)&&isFinite(p.cur.y)&&typeof p.n==='string')h+=`<div class="cursor" style="left:${+p.cur.x}px;top:${+p.cur.y}px;transform:scale(${1/view.s})"><svg viewBox="0 0 24 24"><path d="M2 2l8 20 3-8 8-3z" fill="${esc(col)}" stroke="#fff" stroke-width="1.5"/></svg><span style="background:${esc(col)}">${esc(p.n)}</span></div>`}
+  if(p.cur&&isFinite(p.cur.x)&&isFinite(p.cur.y)&&typeof p.n==='string'){vus.add(pid);const cle=col+p.n;let el=curEls[pid];if(!el||el.dataset.cle!==cle){if(el)el.remove();el=curEls[pid]=document.createElement('div');el.className='cursor';el.dataset.cle=cle;el.innerHTML=`<svg viewBox="0 0 24 24"><path d="M2 2l8 20 3-8 8-3z" fill="${esc(col)}" stroke="#fff" stroke-width="1.5"/></svg><span style="background:${esc(col)}">${esc(p.n)}</span>`;$('#cursors').appendChild(el)}el.style.left=+p.cur.x+'px';el.style.top=+p.cur.y+'px';el.style.transform=`scale(${1/view.s})`}}
+ for(const pid in curEls)if(!vus.has(pid)){curEls[pid].remove();delete curEls[pid]}
  for(const id in remoteDrag)if(!seenD.has(id)){delete remoteDrag[id];moved=true}
- $('#cursors').innerHTML=h;if(moved)renderItems()}
+ if(moved)renderItems()}
+let mainVue=null;
 function renderHand(){const mine=IDS.filter(id=>B.cards[id]&&B.cards[id].on===1&&B.cards[id].h===me.name);
+ const cle=me.role+':'+mine.join();if(cle===mainVue)return;const avant=new Set(mainVue===null?mine:mainVue.split(':')[1].split(','));mainVue=cle;let rang=0;
  $('#handtitle').innerHTML=`Ma main <b>${mine.length}</b>`;
- $('#hand').innerHTML=mine.length?mine.map(id=>`<button class="hc" data-id="${id}" aria-label="${esc(CARD[id].t)}"><img src="${img(id)}" alt=""></button>`).join(''):`<span class="empty">${me.role==='a'?"Vous animez : distribuez les cartes depuis l'onglet Animation.":"Pas encore de carte. L'animateur va distribuer les lots."}</span>`}
+ $('#hand').innerHTML=mine.length?mine.map(id=>`<button class="hc${avant.has(id)?'':'" style="animation-delay:'+Math.min(rang++,10)*70+'ms" data-neuf="1'}" data-id="${id}" aria-label="${esc(CARD[id].t)}"><img src="${img(id)}" alt=""></button>`).join(''):`<span class="empty">${me.role==='a'?"Vous animez : distribuez les cartes depuis l'onglet Animation.":"Pas encore de carte. L'animateur va distribuer les lots."}</span>`}
 
 // ================= minuteur et phases =================
 const left=()=>S.run?Math.max(0,Math.round((S.tEnd-Date.now())/1000)):(+S.tLeft||0);

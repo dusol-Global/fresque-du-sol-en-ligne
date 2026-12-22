@@ -210,15 +210,15 @@
 .mini-card.c{background:#6cc04a}.mini-card.m{background:#4b2a6b}
 .mini-hand{position:absolute;left:0;right:0;bottom:0;height:34px;background:#e3dac6}
 .d-place .mini-card{left:20px;bottom:6px;animation:dPlace 3s ease-in-out infinite}
-@keyframes dPlace{0%,15%{left:20px;bottom:6px}55%,100%{left:58%;bottom:62px}}
+@keyframes dPlace{0%{left:20px;bottom:6px;opacity:0}8%,18%{left:20px;bottom:6px;opacity:1}55%,88%{left:58%;bottom:62px;opacity:1}100%{left:58%;bottom:62px;opacity:0}}
 .finger{position:absolute;font-size:22px;animation:dFinger 3s ease-in-out infinite;left:36px;bottom:0}
-@keyframes dFinger{0%,15%{left:36px;bottom:0}55%,100%{left:calc(58% + 16px);bottom:56px}}
+@keyframes dFinger{0%{left:36px;bottom:0;opacity:0}8%,18%{left:36px;bottom:0;opacity:1}55%,68%{left:calc(58% + 16px);bottom:56px;opacity:1}80%,100%{left:calc(58% + 16px);bottom:56px;opacity:0}}
 .d-link .mini-card:nth-of-type(1){left:22%;top:38px}.d-link .mini-card:nth-of-type(2){left:64%;top:44px}
 .d-link svg{position:absolute;inset:0;width:100%;height:100%}
 .d-link path{fill:none;stroke:var(--brown);stroke-width:3;vector-effect:non-scaling-stroke;stroke-dasharray:120;stroke-dashoffset:120;animation:dLink 3s ease-in-out infinite}
-@keyframes dLink{0%,25%{stroke-dashoffset:120}70%,100%{stroke-dashoffset:0}}
+@keyframes dLink{0%,20%{stroke-dashoffset:120;opacity:1}60%,88%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
 .d-zoom .mini-card{left:calc(50% - 19px);top:40px;animation:dZoom 3s ease-in-out infinite}
-@keyframes dZoom{0%,30%{transform:none}60%,90%{transform:scale(2.2)}100%{transform:none}}
+@keyframes dZoom{0%,25%{transform:none}45%,78%{transform:scale(2.2)}100%{transform:none}}
 .d-mic .mic{position:absolute;left:calc(50% - 26px);top:30px;width:52px;height:52px;border-radius:50%;background:var(--green);display:grid;place-items:center;font-size:24px;animation:dPulse 1.4s ease-out infinite}
 @keyframes dPulse{0%{box-shadow:0 0 0 0 rgba(67,99,54,.6)}100%{box-shadow:0 0 0 22px rgba(67,99,54,0)}}
 .d-chat .bub{position:absolute;left:14px;right:40px;background:#fff;border-radius:12px;padding:6px 10px;font-size:12px;box-shadow:0 1px 3px rgba(0,0,0,.15);opacity:0;animation:dBub 4s infinite}
@@ -329,10 +329,11 @@ body{font-size:18px}
 .kicker{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 18px;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:8px 16px;font-weight:700;font-size:16px;color:#fff}
 .kicker b{background:var(--gold);color:#2b1f14;border-radius:999px;padding:2px 12px;font-weight:900}
 .hero .fan{height:380px}
-.hero .fan img{box-shadow:0 22px 40px rgba(0,0,0,.4);transition:transform .35s cubic-bezier(.2,1.4,.4,1);animation:flt 6s ease-in-out infinite}
+.hero .fan img{box-shadow:0 22px 40px rgba(0,0,0,.4);animation:flt 6s ease-in-out infinite}
 .hero .fan img:nth-child(2){animation-delay:-1.5s}.hero .fan img:nth-child(3){animation-delay:-3s}.hero .fan img:nth-child(4){animation-delay:-4.5s}
-.hero .fan:hover img{translate:0 -14px}
-@keyframes flt{0%,100%{margin-top:0}50%{margin-top:-12px}}
+.hero .fan{transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+@media(hover:hover){.hero .fan:hover{transform:translateY(-12px)}}
+@keyframes flt{0%,100%{translate:0 0}50%{translate:0 -12px}}
 .spore{position:absolute;width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.5);z-index:-1;animation:spore 9s linear infinite;pointer-events:none}
 @keyframes spore{from{transform:translateY(40px);opacity:0}15%{opacity:.8}to{transform:translateY(-360px);opacity:0}}
 html.js .reveal{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,1,.4,1)}
